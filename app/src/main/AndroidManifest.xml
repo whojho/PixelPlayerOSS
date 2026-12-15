@@ -43,7 +43,7 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <application
-        android:name=".PixelPlayerApplication"
+        android:name=".LarpPlayerApplication"
         android:allowBackup="true"
         android:enableOnBackInvokedCallback="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -53,7 +53,7 @@
         android:localeConfig="@xml/locales_config"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.PixelPlayer"
+        android:theme="@style/Theme.LarpPlayer"
         android:usesCleartextTraffic="true"
         android:networkSecurityConfig="@xml/network_security_config"
         tools:targetApi="31">
@@ -76,7 +76,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
             <intent-filter>
-                <action android:name="com.lostf1sh.pixelplayeross.action.OPEN_PLAYER" />
+                <action android:name="io.github.whojho.larpplayer.action.OPEN_PLAYER" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
             <meta-data
@@ -88,14 +88,14 @@
             android:name=".presentation.navidrome.auth.NavidromeLoginActivity"
             android:exported="false"
             android:label="Navidrome Login"
-            android:theme="@style/Theme.PixelPlayer"
+            android:theme="@style/Theme.LarpPlayer"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".presentation.jellyfin.auth.JellyfinLoginActivity"
             android:exported="false"
             android:label="Jellyfin Login"
-            android:theme="@style/Theme.PixelPlayer"
+            android:theme="@style/Theme.LarpPlayer"
             android:windowSoftInputMode="adjustResize" />
 
 
@@ -103,7 +103,7 @@
             android:name=".ExternalPlayerActivity"
             android:exported="true"
             android:launchMode="singleTop"
-            android:theme="@style/Theme.PixelPlayer.ExternalPlayer"
+            android:theme="@style/Theme.LarpPlayer.ExternalPlayer"
             android:excludeFromRecents="true"
             android:grantUriPermissions="true">
             <intent-filter>
@@ -142,14 +142,14 @@
             tools:node="merge" />
 
         <receiver
-            android:name=".ui.glancewidget.PixelPlayerGlanceWidgetReceiver"
+            android:name=".ui.glancewidget.LarpPlayerGlanceWidgetReceiver"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/pixelplayer_glance_widget_info" />
+                android:resource="@xml/larpplayer_glance_widget_info" />
         </receiver>
 
         <receiver
@@ -188,7 +188,7 @@
         <receiver android:name=".data.service.SleepTimerReceiver" android:exported="false" />
 
         <receiver
-            android:name=".data.service.PixelPlayerMediaButtonReceiver"
+            android:name=".data.service.LarpPlayerMediaButtonReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MEDIA_BUTTON" />
@@ -208,7 +208,7 @@
 
         <receiver android:name=".ui.glancewidget.WidgetUpdateReceiver" android:exported="false">
             <intent-filter>
-                <action android:name="com.lostf1sh.pixelplayeross.ACTION_WIDGET_UPDATE_PLAYBACK_STATE" />
+                <action android:name="io.github.whojho.larpplayer.ACTION_WIDGET_UPDATE_PLAYBACK_STATE" />
             </intent-filter>
         </receiver>
 

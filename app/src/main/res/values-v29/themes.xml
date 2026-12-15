@@ -5,7 +5,7 @@
       Same as values/themes.xml, plus the two contrast attributes that only exist from API 29.
       Android 11+ keeps the original behavior; older versions do not know these attributes.
     -->
-    <style name="Theme.PixelPlayer.ExternalPlayer" parent="Theme.Material3.DynamicColors.DayNight">
+    <style name="Theme.LarpPlayer.ExternalPlayer" parent="Theme.Material3.DynamicColors.DayNight">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>

@@ -24,20 +24,20 @@
 -dontwarn com.jsyn.**
 -dontwarn com.softsynth.**
 
--keepclassmembers class com.lostf1sh.pixelplayeross.data.model.** { *; }
+-keepclassmembers class io.github.whojho.larpplayer.data.model.** { *; }
 
 -keep class com.google.gson.reflect.TypeToken { *; }
 -keep class * extends com.google.gson.reflect.TypeToken
 
--keep class com.lostf1sh.pixelplayeross.data.preferences.PreferenceBackupEntry { *; }
--keep class com.lostf1sh.pixelplayeross.data.backup.model.** { *; }
--keep class com.lostf1sh.pixelplayeross.data.backup.module.** { *; }
--keep class com.lostf1sh.pixelplayeross.data.database.FavoritesEntity { *; }
--keep class com.lostf1sh.pixelplayeross.data.database.SongEngagementEntity { *; }
--keep class com.lostf1sh.pixelplayeross.data.database.LyricsEntity { *; }
--keep class com.lostf1sh.pixelplayeross.data.database.SearchHistoryEntity { *; }
--keep class com.lostf1sh.pixelplayeross.data.database.TransitionRuleEntity { *; }
--keep class com.lostf1sh.pixelplayeross.data.database.AudioBookmarkEntity { *; }
+-keep class io.github.whojho.larpplayer.data.preferences.PreferenceBackupEntry { *; }
+-keep class io.github.whojho.larpplayer.data.backup.model.** { *; }
+-keep class io.github.whojho.larpplayer.data.backup.module.** { *; }
+-keep class io.github.whojho.larpplayer.data.database.FavoritesEntity { *; }
+-keep class io.github.whojho.larpplayer.data.database.SongEngagementEntity { *; }
+-keep class io.github.whojho.larpplayer.data.database.LyricsEntity { *; }
+-keep class io.github.whojho.larpplayer.data.database.SearchHistoryEntity { *; }
+-keep class io.github.whojho.larpplayer.data.database.TransitionRuleEntity { *; }
+-keep class io.github.whojho.larpplayer.data.database.AudioBookmarkEntity { *; }
 
 -keep class io.ktor.server.engine.** { *; }
 -keep class io.ktor.server.cio.** { *; }
@@ -54,6 +54,11 @@
 -keep class net.sourceforge.pinyin4j.** { *; }
 -keepclassmembers class net.sourceforge.pinyin4j.** { *; }
 -dontwarn net.sourceforge.pinyin4j.**
+
+# LuaJ ships a JVM-only scripting-engine bridge (javax.script) that Android does not have.
+# Plugins use the pure luaj core, so the missing classes are never touched.
+-dontwarn javax.script.**
+-dontwarn org.luaj.vm2.script.**
 
 -keep class * extends androidx.glance.appwidget.action.ActionCallback { <init>(); }
 

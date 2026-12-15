@@ -105,7 +105,7 @@
     </string-array>
 
     <string-array name="presentation_batch_g_changelog_070_whats_new">
-        <item>První veřejné vydání PixelPlayerOSS jako svobodného softwaru.</item>
+        <item>První veřejné vydání LarpPlayer jako svobodného softwaru.</item>
         <item>Místní přehrávání, playlisty, oblíbené skladby, texty, statistiky poslechu, dynamické motivy Material 3, widgety a zálohování s obnovením.</item>
         <item>Zůstává podpora vlastních serverů Navidrome, Subsonic a Jellyfin i volitelné hledání textů na LRCLIB a fotek interpretů na Deezeru.</item>
     </string-array>
@@ -120,7 +120,7 @@
     <string-array name="presentation_batch_g_changelog_070_fixes">
         <item>Přibyla metadata pro F-Droid a Fastlane, informace o soukromí a zabezpečení, dokumentace závislostí a licencí i pokyny pro přispěvatele.</item>
         <item>Bez místních podpisových klíčů zůstávají produkční sestavení nepodepsaná.</item>
-        <item>Přibyla volba pixelplayer.disableReleaseSigning=true pro reprodukovatelná nepodepsaná ověřovací sestavení.</item>
+        <item>Přibyla volba larpplayer.disableReleaseSigning=true pro reprodukovatelná nepodepsaná ověřovací sestavení.</item>
         <item>Zdokumentovali jsme licence prostředků a závislostí včetně nativních a binárních artefaktů Maven a závislostí z JitPacku.</item>
     </string-array>
 

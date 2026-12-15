@@ -1,17 +1,17 @@
 # Third-Party Notices
 
-PixelPlayerOSS is licensed under the GNU General Public License v3.0 (GPL-3.0) and includes third-party open-source components.
+LarpPlayer is licensed under the GNU General Public License v3.0 (GPL-3.0) and includes third-party open-source components.
 
-Portions of this software were originally contributed to the public PixelPlayer repository under the MIT License. Those contributions remain licensed under the MIT License, and their notice is preserved as required.
+Portions of this software were originally contributed to the public LarpPlayer repository under the MIT License. Those contributions remain licensed under the MIT License, and their notice is preserved as required.
 
 The full text of every license listed here is bundled in `licenses/texts/`.
 
-## PixelPlayer contributors
+## LarpPlayer contributors
 
 | Component | Copyright | License |
 | --- | --- | --- |
-| PixelPlayer Contributors | Theo Vilardo & open-source contributors | MIT License |
-| PixelPlayerOSS | Theo Vilardo · maintained by lostf1sh | GPL-3.0 |
+| LarpPlayer Contributors | Theo Vilardo & open-source contributors | MIT License |
+| LarpPlayer | Theo Vilardo · maintained by whojho | GPL-3.0 |
 
 ## Libraries
 

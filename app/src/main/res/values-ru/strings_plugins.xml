@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setcat_plugins_section">Плагины</string>
+    <string name="setcat_plugins_title">Плагины</string>
+    <string name="setcat_plugins_subtitle">Установка плагинов на Lua и управление ими</string>
+
+    <string name="plugins_title">Плагины</string>
+    <string name="plugins_subtitle">Расширяйте LarpPlayer небольшими скриптами на Lua. Плагины работают в песочнице и получают только запрошенные разрешения.</string>
+    <string name="plugins_install_zip">Установить из ZIP</string>
+    <string name="plugins_add_sample">Добавить пример</string>
+    <string name="plugins_empty_title">Плагины не установлены</string>
+    <string name="plugins_empty_subtitle">Установите ZIP-архив или добавьте встроенный пример, чтобы попробовать систему плагинов.</string>
+    <string name="plugins_section_installed">Установленные</string>
+    <string name="plugins_section_broken">Повреждённые плагины</string>
+    <string name="plugins_broken_hint">Эти папки не являются корректными плагинами. Удалите их или исправьте plugin.json и установите заново.</string>
+    <string name="plugins_status_running">Работает</string>
+    <string name="plugins_status_stopped">Остановлен</string>
+    <string name="plugins_status_error">Ошибка</string>
+    <string name="plugins_permissions_label">Разрешения</string>
+    <string name="plugins_commands_label">Команды</string>
+    <string name="plugins_logs_label">Журнал</string>
+    <string name="plugins_clear_logs">Очистить</string>
+    <string name="plugins_delete">Удалить</string>
+    <string name="plugins_cancel">Отмена</string>
+    <string name="plugins_delete_title">Удалить плагин?</string>
+    <string name="plugins_delete_message">Удалить «%1$s»? Папка плагина и сохранённые данные будут удалены.</string>
+    <string name="plugins_delete_broken_message">Удалить папку плагина «%1$s»?</string>
+    <string name="plugins_installed">Плагин «%1$s» установлен</string>
+    <string name="plugins_deleted">Плагин «%1$s» удалён</string>
+    <string name="plugins_failed">Ошибка плагина: %1$s</string>
+    <string name="plugins_version">Версия %1$s</string>
+    <string name="plugins_author">автор: %1$s</string>
+</resources>

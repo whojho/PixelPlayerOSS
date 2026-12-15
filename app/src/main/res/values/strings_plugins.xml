@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setcat_plugins_section">Plugins</string>
+    <string name="setcat_plugins_title">Plugins</string>
+    <string name="setcat_plugins_subtitle">Install and manage Lua plugins</string>
+
+    <string name="plugins_title">Plugins</string>
+    <string name="plugins_subtitle">Extend LarpPlayer with small Lua scripts. Plugins run sandboxed and only get the permissions they ask for.</string>
+    <string name="plugins_install_zip">Install from ZIP</string>
+    <string name="plugins_add_sample">Add sample</string>
+    <string name="plugins_empty_title">No plugins installed</string>
+    <string name="plugins_empty_subtitle">Install a ZIP archive or add the built-in sample to try the plugin system.</string>
+    <string name="plugins_section_installed">Installed</string>
+    <string name="plugins_section_broken">Broken plugins</string>
+    <string name="plugins_broken_hint">These folders are not valid plugins. Delete them, or fix their plugin.json and reinstall.</string>
+    <string name="plugins_status_running">Running</string>
+    <string name="plugins_status_stopped">Stopped</string>
+    <string name="plugins_status_error">Error</string>
+    <string name="plugins_permissions_label">Permissions</string>
+    <string name="plugins_commands_label">Commands</string>
+    <string name="plugins_logs_label">Log</string>
+    <string name="plugins_clear_logs">Clear</string>
+    <string name="plugins_delete">Delete</string>
+    <string name="plugins_cancel">Cancel</string>
+    <string name="plugins_delete_title">Delete plugin?</string>
+    <string name="plugins_delete_message">Remove \"%1$s\"? Its folder and stored data will be deleted.</string>
+    <string name="plugins_delete_broken_message">Remove the plugin folder \"%1$s\"?</string>
+    <string name="plugins_installed">\"%1$s\" installed</string>
+    <string name="plugins_deleted">\"%1$s\" deleted</string>
+    <string name="plugins_failed">Plugin error: %1$s</string>
+    <string name="plugins_version">Version %1$s</string>
+    <string name="plugins_author">by %1$s</string>
+</resources>

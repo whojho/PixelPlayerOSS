@@ -49,6 +49,7 @@ datastore = "1.2.1"
 androidxTestCore = "1.7.0"
 junit5 = "6.1.2"
 kuromoji = "0.9.0"
+luaj = "3.0.1"
 pinyin4j = "2.5.1"
 securityCrypto = "1.1.0"
 netty = "4.2.28.Final"
@@ -193,6 +194,10 @@ kuromoji-ipadic = { module = "com.atilika.kuromoji:kuromoji-ipadic", version.ref
 
 # Pinyin
 pinyin4j-core = { module = "com.belerweb:pinyin4j", version.ref = "pinyin4j" }
+
+# Lua plugins
+luaj = { module = "org.luaj:luaj-jse", version.ref = "luaj" }
+
 # Security/Vulnerability fixes (Constraints)
 netty-common = { module = "io.netty:netty-common", version.ref = "netty" }
 netty-handler = { module = "io.netty:netty-handler", version.ref = "netty" }

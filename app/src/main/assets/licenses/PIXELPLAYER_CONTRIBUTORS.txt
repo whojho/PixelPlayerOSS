@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2024-2026 Theo Vilardo and PixelPlayer contributors
+Copyright (c) 2024-2026 Theo Vilardo and LarpPlayer contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -23,7 +23,7 @@ SOFTWARE.
 Contributors (from the public repository's Git history, aliases consolidated,
 automated accounts omitted):
 
-Theo Vilardo, lostf1sh, Dhruv Varia, serein-213, adlifarizi, rebornloki-dev,
+Theo Vilardo, whojho, Dhruv Varia, serein-213, adlifarizi, rebornloki-dev,
 Amonoman, Dae Euhwa, BeanVortex, Colby Cabrera, VoidX3D, Ayaan Hussain,
 imoyy, starry-shivam, Sjoerd Vermeulen, Clyde Ho, Claudio Gratton,
 Mazen Natour, Dexter Reed, Kainoa Kanter, Ravishanker, Silke pilon,
@@ -33,5 +33,5 @@ OpenSource Guy, Rahul Sharma, Rishit, Ryan, T. Stark, Zeus-990, chen,
 danZiKr1, jair1c, ori, Неважно
 
 The full, up-to-date contributor list is available at:
-https://github.com/PixelPlayerHQ/PixelPlayer/graphs/contributors
+https://github.com/LarpPlayerHQ/LarpPlayer/graphs/contributors
 

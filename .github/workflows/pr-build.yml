@@ -60,24 +60,24 @@ jobs:
         run: |
           if [ -n "$CI_KEYSTORE_B64" ] && [ -n "$CI_KEYSTORE_PASSWORD" ]; then
             KEYSTORE_PASSWORD="$CI_KEYSTORE_PASSWORD"
-            printf '%s' "$CI_KEYSTORE_B64" | base64 -d > pixelplayeross-ci.jks
+            printf '%s' "$CI_KEYSTORE_B64" | base64 -d > larpplayer-ci.jks
           else
             KEYSTORE_PASSWORD="$(openssl rand -hex 24)"
-            keytool -genkey -v -keystore pixelplayeross-ci.jks -alias pixelplayeross-ci-key -keyalg RSA -keysize 4096 -validity 10000 \
+            keytool -genkey -v -keystore larpplayer-ci.jks -alias larpplayer-ci-key -keyalg RSA -keysize 4096 -validity 10000 \
               -storepass "$KEYSTORE_PASSWORD" -keypass "$KEYSTORE_PASSWORD" \
-              -dname "CN=PixelPlayerOSS CI Throwaway, OU=Dev, O=PixelPlayerOSS, L=World, S=World, C=US"
+              -dname "CN=LarpPlayer CI Throwaway, OU=Dev, O=LarpPlayer, L=World, S=World, C=US"
           fi
           {
-            echo "storeFile=pixelplayeross-ci.jks"
+            echo "storeFile=larpplayer-ci.jks"
             echo "storePassword=$KEYSTORE_PASSWORD"
-            echo "keyAlias=pixelplayeross-ci-key"
+            echo "keyAlias=larpplayer-ci-key"
             echo "keyPassword=$KEYSTORE_PASSWORD"
           } > keystore.properties
 
       - name: Build PR release APKs
         run: >
           ./gradlew :app:assembleRelease
-          -Ppixelplayer.enableAbiSplits=true
+          -Plarpplayer.enableAbiSplits=true
           -PAPP_VERSION_NAME=${{ steps.version.outputs.name }}
 
       - name: Verify and rename split APKs
@@ -88,14 +88,14 @@ jobs:
             apk="app/build/outputs/apk/release/app-$abi-release.apk"
             "$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/aapt2" dump badging "$apk" >/dev/null
             "$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/apksigner" verify --verbose "$apk"
-            cp "$apk" "pr-apks/PixelPlayerOSS-${{ steps.version.outputs.name }}-$abi.apk"
+            cp "$apk" "pr-apks/LarpPlayer-${{ steps.version.outputs.name }}-$abi.apk"
           done
 
       - name: Upload PR APK artifacts
         id: upload
         uses: actions/upload-artifact@v7.0.1
         with:
-          name: PixelPlayerOSS-pr-${{ steps.version.outputs.short-sha }}
+          name: LarpPlayer-pr-${{ steps.version.outputs.short-sha }}
           path: pr-apks/*.apk
           if-no-files-found: error
           compression-level: 0
