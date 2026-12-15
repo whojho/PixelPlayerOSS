@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
 import android.net.Uri
+import com.lostf1sh.pixelplayeross.presentation.utils.rememberIsCompactHeight
+import com.lostf1sh.pixelplayeross.utils.isLargeScreen
 import com.lostf1sh.pixelplayeross.data.model.Lyrics
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -141,6 +143,7 @@ import com.lostf1sh.pixelplayeross.presentation.components.scoped.rememberSmooth
 import com.lostf1sh.pixelplayeross.presentation.components.subcomps.FetchLyricsDialog
 import com.lostf1sh.pixelplayeross.presentation.viewmodel.LyricsSearchUiState
 import com.lostf1sh.pixelplayeross.presentation.viewmodel.PlayerSheetState
+import com.lostf1sh.pixelplayeross.presentation.viewmodel.MixPlaybackViewModel
 import com.lostf1sh.pixelplayeross.presentation.viewmodel.PlayerViewModel
 import com.lostf1sh.pixelplayeross.ui.theme.RoundedSans
 import com.lostf1sh.pixelplayeross.utils.AudioMetaUtils.mimeTypeToFormat
@@ -208,6 +211,7 @@ enum class FoldableRightPane {
 @SuppressLint("StateFlowValueCalledInComposition")
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
+@Suppress("DEPRECATION")
 fun FullPlayerContent(
     currentSong: Song?,
     currentPlaybackQueue: ImmutableList<Song>,
@@ -342,9 +346,9 @@ fun FullPlayerContent(
         LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
     val isMediumOrExpandedWidth =
-        windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
-    val isCompactHeight =
-        !windowSizeClass.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
+        windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND) &&
+            LocalConfiguration.current.isLargeScreen()
+    val isCompactHeight = rememberIsCompactHeight()
     val screenWidthDp = LocalConfiguration.current.screenWidthDp.dp
     val canFitTwoPanes = screenWidthDp >= 660.dp
 
@@ -1448,30 +1452,39 @@ private fun FullPlayerPortraitContent(
     playerProgressSection: @Composable () -> Unit,
     controlsSection: @Composable () -> Unit
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(paddingValues)
-            .padding(
-                horizontal = 24.dp,
-                vertical = 0.dp
-            ),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceAround
-    ) {
-        albumCoverSection(Modifier)
-
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        // On short screens (about 640dp tall, e.g. older 5" phones) the square cover plus the
+        // fixed controls block do not fit, and the controls/toggle row get pushed off screen.
+        // There the cover takes only the space the other sections leave free. Taller screens
+        // keep the original layout.
+        val isShortScreen = maxHeight < 700.dp
         Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(
+                    horizontal = 24.dp,
+                    vertical = 0.dp
+                ),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceAround
         ) {
-            Box(Modifier.align(Alignment.Start)) {
-                songMetadataSection()
-            }
-            playerProgressSection()
-        }
+            albumCoverSection(
+                if (isShortScreen) Modifier.weight(1f, fill = false) else Modifier
+            )
 
-        controlsSection()
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Box(Modifier.align(Alignment.Start)) {
+                    songMetadataSection()
+                }
+                playerProgressSection()
+            }
+
+            controlsSection()
+        }
     }
 }
 
@@ -1899,12 +1912,21 @@ private fun PlayerProgressBarSection(
             displayAudioMetaLabel = null
         }
     }
-    val durationForCalc = displayDurationValue.coerceAtLeast(1L)
+    // In a mix playlist the part of the song used for mixing isn't part of the bar: the bar is
+    // the song up to the mix point, and the next song's cover and bar take over from there.
+    val mixPlaybackViewModel: MixPlaybackViewModel = hiltViewModel()
+    val scheduledMixes by mixPlaybackViewModel.mixes.collectAsStateWithLifecycle()
+    val mixStartMs = scheduledMixes
+        .firstOrNull { it.songId == songId }
+        ?.takeIf { it.outPointMs in 1 until displayDurationValue }
+        ?.outPointMs
+    val barDurationValue = mixStartMs ?: displayDurationValue
+    val durationForCalc = barDurationValue.coerceAtLeast(1L)
     
     val (smoothProgressState, _) = rememberSmoothProgress(
         isPlayingProvider = isPlayingProvider,
         currentPositionProvider = currentPositionProvider,
-        totalDuration = displayDurationValue,
+        totalDuration = barDurationValue,
         sampleWhilePlayingMs = if (shouldRunRealtimeUpdates && isExpanded) 180L else 500L,
         sampleWhilePausedMs = 800L,
         isVisible = shouldSampleProgress
@@ -1948,10 +1970,10 @@ private fun PlayerProgressBarSection(
         }
     }
 
-    val effectivePositionState = remember(durationForCalc, animatedProgressState, isVisible, displayDurationValue) {
+    val effectivePositionState = remember(durationForCalc, animatedProgressState, isVisible, barDurationValue) {
         derivedStateOf {
              val progress = animatedProgressState.value
-             (progress * durationForCalc).roundToLong().coerceIn(0L, displayDurationValue)
+             (progress * durationForCalc).roundToLong().coerceIn(0L, barDurationValue)
         }
     }
 
@@ -2018,7 +2040,7 @@ private fun PlayerProgressBarSection(
 
             EfficientTimeLabels(
                 positionState = effectivePositionState,
-                duration = displayDurationValue,
+                duration = barDurationValue,
                 isVisible = isVisible,
                 textColor = timeTextColor,
                 audioMetaLabel = displayAudioMetaLabel,

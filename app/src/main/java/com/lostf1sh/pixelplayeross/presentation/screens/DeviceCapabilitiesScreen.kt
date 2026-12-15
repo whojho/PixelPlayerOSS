@@ -301,6 +301,7 @@ private fun DeviceCapabilitiesContent(
 }
 
 @Composable
+@Suppress("DEPRECATION")
 private fun PerformanceReportCard(
     report: String?,
     isGenerating: Boolean,

@@ -130,6 +130,7 @@ constructor(
         val FAVORITE_SONG_IDS = stringSetPreferencesKey("favorite_song_ids")
         val USER_PLAYLISTS = stringPreferencesKey("user_playlists_json_v1")
         val PLAYLIST_SONG_ORDER_MODES = stringPreferencesKey("playlist_song_order_modes")
+        val MIX_ENABLED_PLAYLIST_IDS = stringSetPreferencesKey("mix_enabled_playlist_ids")
 
         val SONGS_SORT_OPTION = stringPreferencesKey("songs_sort_option")
         val SONGS_SECONDARY_SORT_OPTION = stringPreferencesKey("songs_secondary_sort_option")
@@ -260,6 +261,8 @@ constructor(
         val PREVIOUS_BUTTON_BEHAVIOR = stringPreferencesKey("previous_button_behavior")
         val SWIPE_TO_QUEUE_ACTION = stringPreferencesKey("swipe_to_queue_action")
         val HAPTICS_ENABLED = booleanPreferencesKey("haptics_enabled")
+        val MASTER_ANIMATIONS_ENABLED = booleanPreferencesKey("master_animations_enabled")
+        val DISABLE_BLUR_ALL_OVER = booleanPreferencesKey("disable_blur_all_over")
         val ADVANCED_PERFORMANCE_DIAGNOSTICS_ENABLED =
             booleanPreferencesKey("advanced_performance_diagnostics_enabled")
         val ADVANCED_PERFORMANCE_DIAGNOSTICS_STARTED_AT =
@@ -1114,6 +1117,35 @@ constructor(
                             .getOrDefault(emptyMap())
                 }
             }
+
+    /** Ids of the playlists the user turned into a DJ-style mix. */
+    val mixEnabledPlaylistIdsFlow: Flow<Set<String>> =
+            dataStore.data.map { preferences ->
+                preferences[PreferencesKeys.MIX_ENABLED_PLAYLIST_IDS] ?: emptySet()
+            }
+
+    /** Replaces the whole set (backup restore); empty clears it. */
+    suspend fun setMixEnabledPlaylistIds(ids: Set<String>) {
+        dataStore.edit { preferences ->
+            if (ids.isEmpty()) {
+                preferences.remove(PreferencesKeys.MIX_ENABLED_PLAYLIST_IDS)
+            } else {
+                preferences[PreferencesKeys.MIX_ENABLED_PLAYLIST_IDS] = ids
+            }
+        }
+    }
+
+    suspend fun setPlaylistMixEnabled(playlistId: String, enabled: Boolean) {
+        dataStore.edit { preferences ->
+            val current = preferences[PreferencesKeys.MIX_ENABLED_PLAYLIST_IDS] ?: emptySet()
+            val updated = if (enabled) current + playlistId else current - playlistId
+            if (updated.isEmpty()) {
+                preferences.remove(PreferencesKeys.MIX_ENABLED_PLAYLIST_IDS)
+            } else {
+                preferences[PreferencesKeys.MIX_ENABLED_PLAYLIST_IDS] = updated
+            }
+        }
+    }
 
     val legacyUserPlaylistsFlow: Flow<List<Playlist>> =
             dataStore.data.map { preferences ->
@@ -1972,6 +2004,39 @@ constructor(
     suspend fun setFolderBackGestureNavigation(enabled: Boolean) {
         dataStore.edit { preferences ->
             preferences[PreferencesKeys.FOLDER_BACK_GESTURE_NAVIGATION] = enabled
+        }
+    }
+
+    // ─── Developer options: master animations + blur optimization ─────────────
+
+    /**
+     * Developer toggle: use the animation set ported from the PixelPlayer master branch
+     * (AOSP shared-axis screen transitions, depth blur/dim/rounded corners driven by the
+     * navigation transition, blur behind the expanding player). Off by default.
+     */
+    val masterAnimationsEnabledFlow: Flow<Boolean> =
+        dataStore.data.map { preferences ->
+            preferences[PreferencesKeys.MASTER_ANIMATIONS_ENABLED] ?: false
+        }
+
+    suspend fun setMasterAnimationsEnabled(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[PreferencesKeys.MASTER_ANIMATIONS_ENABLED] = enabled
+        }
+    }
+
+    /**
+     * Optimization toggle (same as master's "Disable Blur Effects"): turns off every
+     * blur / RenderEffect in the app to save battery and GPU time.
+     */
+    val disableBlurAllOverFlow: Flow<Boolean> =
+        dataStore.data.map { preferences ->
+            preferences[PreferencesKeys.DISABLE_BLUR_ALL_OVER] ?: false
+        }
+
+    suspend fun setDisableBlurAllOver(disabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[PreferencesKeys.DISABLE_BLUR_ALL_OVER] = disabled
         }
     }
 

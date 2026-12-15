@@ -1,5 +1,6 @@
 package com.lostf1sh.pixelplayeross.presentation.screens
 
+import com.lostf1sh.pixelplayeross.presentation.utils.rememberUseNavigationRail
 import com.lostf1sh.pixelplayeross.presentation.components.SwipeToQueueBox
 import com.lostf1sh.pixelplayeross.presentation.components.rememberSwipeToQueue
 import android.widget.Toast
@@ -54,6 +55,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.DragIndicator
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.AlertDialog
@@ -139,8 +141,6 @@ import com.lostf1sh.pixelplayeross.presentation.components.SmartImage
 import com.lostf1sh.pixelplayeross.presentation.components.SongInfoBottomSheet
 import com.lostf1sh.pixelplayeross.presentation.components.subcomps.TightWrapText
 import com.lostf1sh.pixelplayeross.presentation.components.resolveNavBarOccupiedHeight
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
-import androidx.window.core.layout.WindowSizeClass
 import com.lostf1sh.pixelplayeross.presentation.navigation.Screen
 import com.lostf1sh.pixelplayeross.presentation.selection.DetailSongSelection
 import com.lostf1sh.pixelplayeross.presentation.viewmodel.PlayerViewModel
@@ -216,6 +216,8 @@ fun PlaylistDetailScreen(
     val editPlaylistLabel = stringResource(R.string.presentation_batch_b_edit_playlist)
     val deletePlaylistLabel = stringResource(R.string.presentation_batch_b_delete_playlist)
     val setDefaultTransitionLabel = stringResource(R.string.presentation_batch_b_set_default_transition)
+    val mixToggleOnLabel = stringResource(R.string.dj_mix_playlist_turn_on)
+    val mixToggleOffLabel = stringResource(R.string.dj_mix_playlist_turn_off)
     val exportPlaylistLabel = stringResource(R.string.presentation_batch_b_export_playlist)
     val downloadPlaylistLabel = stringResource(R.string.cloud_playlist_download)
     val deletePlaylistConfirmTitle = stringResource(R.string.presentation_batch_b_delete_playlist_confirm_title)
@@ -235,6 +237,11 @@ fun PlaylistDetailScreen(
     LaunchedEffect(playlistId) {
         playlistViewModel.loadPlaylistDetails(playlistId)
     }
+
+    val isMixEnabled by remember(playlistId) { playlistViewModel.isMixEnabled(playlistId) }
+        .collectAsStateWithLifecycle(initialValue = false)
+    val customMixPairs by remember(playlistId) { playlistViewModel.customMixPairs(playlistId) }
+        .collectAsStateWithLifecycle(initialValue = emptySet())
 
     var showAddSongsSheet by remember { mutableStateOf(false) }
 
@@ -268,8 +275,7 @@ fun PlaylistDetailScreen(
     val listBottomPadding = MiniPlayerHeight + systemNavBarInset + 16.dp
     val selectionBottomPadding = if (hasCurrentSong) listBottomPadding else systemNavBarInset + 16.dp
     val navBarCompactMode by playerViewModel.navBarCompactMode.collectAsStateWithLifecycle()
-    val useNavigationRail = currentWindowAdaptiveInfo().windowSizeClass
-        .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
+    val useNavigationRail = rememberUseNavigationRail()
     val bottomBarHeightDp = resolveNavBarOccupiedHeight(systemNavBarInset, navBarCompactMode, useNavigationRail)
     var showPlaylistBottomSheet by remember { mutableStateOf(false) }
     // The initial position identifies an occurrence, even when the same song appears twice.
@@ -551,6 +557,38 @@ fun PlaylistDetailScreen(
                             lineHeight = 20.sp
                         )
                     }
+                }
+
+                // One-tap mix switch, right under Play / Shuffle.
+                Button(
+                    onClick = { playlistViewModel.setMixEnabled(playlistId, !isMixEnabled) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 20.dp, end = 20.dp, bottom = 8.dp)
+                        .height(48.dp),
+                    enabled = !isSelectionMode && localReorderableSongs.size >= 2,
+                    shape = RoundedCornerShape(24.dp),
+                    colors = if (isMixEnabled) {
+                        ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.tertiary,
+                            contentColor = MaterialTheme.colorScheme.onTertiary
+                        )
+                    } else {
+                        ButtonDefaults.filledTonalButtonColors()
+                    },
+                    contentPadding = PaddingValues(horizontal = 16.dp)
+                ) {
+                    Icon(
+                        Icons.Rounded.GraphicEq,
+                        contentDescription = null,
+                        modifier = Modifier.size(ButtonDefaults.IconSize)
+                    )
+                    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                    Text(
+                        text = if (isMixEnabled) mixToggleOffLabel else mixToggleOnLabel,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
 
                 if (isEditablePlaylist) {
@@ -844,6 +882,15 @@ fun PlaylistDetailScreen(
                                         label = "scale"
                                     )
 
+                                    // In a mix, the transition into the next song sits under each row.
+                                    val position = if (isMixEnabled) {
+                                        localReorderableEntries.indexOfFirst { it.index == entry.index }
+                                    } else {
+                                        -1
+                                    }
+                                    val nextSong = localReorderableEntries.getOrNull(position + 1)?.value
+                                        ?.takeIf { position >= 0 }
+                                    Column {
                                     SwipeToQueueBox(
                                         // Swipes would fight reordering and removal.
                                         onSwipe = swipeToQueue
@@ -921,6 +968,19 @@ fun PlaylistDetailScreen(
                                                 }
                                             }
                                         )
+                                    }
+                                    if (nextSong != null && !isSelectionMode &&
+                                        !isReorderModeEnabled && !isRemoveModeEnabled
+                                    ) {
+                                        MixTransitionChip(
+                                            isCustom = (song.id to nextSong.id) in customMixPairs,
+                                            onClick = {
+                                                navController.navigateSafely(
+                                                    Screen.MixEditor.createRoute(playlistId, song.id, nextSong.id)
+                                                )
+                                            },
+                                        )
+                                    }
                                     }
                                 }
                             }
@@ -1003,7 +1063,7 @@ fun PlaylistDetailScreen(
                     }
                 }
                 // One segmented group: 4dp apart, only the group's outer corners round.
-                val optionCount = if (cloudSongsInPlaylist.isNotEmpty()) 5 else 4
+                val optionCount = if (cloudSongsInPlaylist.isNotEmpty()) 6 else 5
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1037,11 +1097,20 @@ fun PlaylistDetailScreen(
                             navController.navigateSafely(Screen.EditTransition.createRoute(playlistId))
                         }
                     )
+                    PlaylistActionItem(
+                        icon = rememberVectorPainter(Icons.Rounded.GraphicEq),
+                        label = if (isMixEnabled) mixToggleOffLabel else mixToggleOnLabel,
+                        shape = getSegmentedItemShape(3, optionCount),
+                        onClick = {
+                            showPlaylistOptionsSheet = false
+                            playlistViewModel.setMixEnabled(playlistId, !isMixEnabled)
+                        }
+                    )
                     if (cloudSongsInPlaylist.isNotEmpty()) {
                         PlaylistActionItem(
                             icon = rememberVectorPainter(Icons.Rounded.CloudDownload),
                             label = downloadPlaylistLabel,
-                            shape = getSegmentedItemShape(3, optionCount),
+                            shape = getSegmentedItemShape(4, optionCount),
                             onClick = {
                                 showPlaylistOptionsSheet = false
                                 cloudDownloadsViewModel.downloadSelected(cloudSongsInPlaylist)
@@ -1300,6 +1369,44 @@ fun PlaylistDetailScreen(
     }
 }
 
+
+/** The "Auto mix" / "Custom mix" pill between two songs of a mix playlist; opens the editor. */
+@Composable
+private fun MixTransitionChip(isCustom: Boolean, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Row(
+            modifier = Modifier
+                .clip(CircleShape)
+                .background(
+                    if (isCustom) MaterialTheme.colorScheme.tertiaryContainer
+                    else MaterialTheme.colorScheme.secondaryContainer
+                )
+                .clickable(onClick = onClick)
+                .padding(horizontal = 14.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.GraphicEq,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = if (isCustom) MaterialTheme.colorScheme.onTertiaryContainer
+                else MaterialTheme.colorScheme.onSecondaryContainer
+            )
+            Text(
+                text = stringResource(if (isCustom) R.string.dj_mix_chip_custom else R.string.dj_mix_chip_auto),
+                style = MaterialTheme.typography.labelLarge,
+                color = if (isCustom) MaterialTheme.colorScheme.onTertiaryContainer
+                else MaterialTheme.colorScheme.onSecondaryContainer
+            )
+        }
+    }
+}
 
 @Composable
 private fun PlaylistActionItem(

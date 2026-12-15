@@ -55,6 +55,7 @@ data class BluetoothAudioDeviceState(
  * - System callback registration and lifecycle management
  */
 @Singleton
+@Suppress("DEPRECATION")
 class ConnectivityStateHolder @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
@@ -341,7 +342,11 @@ class ConnectivityStateHolder @Inject constructor(
             ) {
                 val name = device.productName?.toString()?.trim().orEmpty()
                 if (name.isNotEmpty() && !isOwnBluetoothDeviceName(name, localDeviceNames)) {
-                    val address = device.address.trim().takeIf { it.isNotEmpty() }
+                    val address = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        device.address.trim().takeIf { it.isNotEmpty() }
+                    } else {
+                        null
+                    }
                     val key = bluetoothDeviceKey(address, name)
                     connectedDevices[key] = BluetoothAudioDeviceState(
                         name = name,

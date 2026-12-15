@@ -135,6 +135,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+@Suppress("DEPRECATION")
 fun EmbeddedLyricsPane(
     stablePlayerStateFlow: StateFlow<StablePlayerState>,
     playbackPositionFlow: StateFlow<Long>,
@@ -281,7 +282,15 @@ fun EmbeddedLyricsPane(
     val animatedLyricsBlurEnabledFlow = remember(context) {
         context.dataStore.data.map { it[booleanPreferencesKey("animated_lyrics_blur_enabled")] ?: true }
     }
-    val animatedLyricsBlurEnabled by animatedLyricsBlurEnabledFlow.collectAsStateWithLifecycle(initialValue = true)
+    val animatedLyricsBlurSettingEnabled by animatedLyricsBlurEnabledFlow.collectAsStateWithLifecycle(initialValue = true)
+
+    // "Disable Blur Effects" (developer options) overrides the lyric blur here too, matching
+    // the full-screen lyrics sheet.
+    val disableBlurAllOverFlow = remember(context) {
+        context.dataStore.data.map { it[booleanPreferencesKey("disable_blur_all_over")] ?: false }
+    }
+    val disableBlurAllOver by disableBlurAllOverFlow.collectAsStateWithLifecycle(initialValue = false)
+    val animatedLyricsBlurEnabled = animatedLyricsBlurSettingEnabled && !disableBlurAllOver
 
     val animatedLyricsBlurStrengthFlow = remember(context) {
         context.dataStore.data.map { it[floatPreferencesKey("animated_lyrics_blur_strength")] ?: 2.5f }
@@ -611,7 +620,7 @@ fun EmbeddedLyricsPane(
                             label = "lyricsModeSwitch"
                         ) { isSyncedMode ->
                             if (isSyncedMode) {
-                                lyrics?.synced?.let { synced: List<SyncedLine> ->
+                                lyrics.synced?.let { synced: List<SyncedLine> ->
                                     val syncedLines: ImmutableList<SyncedLine> = remember(synced) { synced.toImmutableList() }
                                     SyncedLyricsList(
                                         modifier = Modifier
@@ -674,7 +683,7 @@ fun EmbeddedLyricsPane(
                                     )
                                 }
                             } else {
-                                lyrics?.plain?.let { plain: List<String> ->
+                                lyrics.plain?.let { plain: List<String> ->
                                     LazyColumn(
                                         modifier = Modifier
                                             .fillMaxSize()

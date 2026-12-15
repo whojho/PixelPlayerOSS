@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Build
+import kotlin.math.roundToInt
 import android.os.Bundle
 import com.lostf1sh.pixelplayeross.utils.traceSection
 import android.provider.Settings
@@ -65,7 +66,6 @@ import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -89,6 +89,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.window.core.layout.WindowSizeClass
+import com.lostf1sh.pixelplayeross.presentation.utils.rememberUseNavigationRail
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -151,6 +152,7 @@ import com.lostf1sh.pixelplayeross.ui.theme.LocalShowScrollbar
 import com.lostf1sh.pixelplayeross.utils.AppLocaleManager
 import com.lostf1sh.pixelplayeross.utils.CrashHandler
 import com.lostf1sh.pixelplayeross.utils.LogUtils
+import com.lostf1sh.pixelplayeross.utils.isLegacyAndroid
 import com.lostf1sh.pixelplayeross.utils.PhoneOrientationPolicy
 import com.lostf1sh.pixelplayeross.utils.shouldKeepScreenAwake
 import dagger.hilt.android.AndroidEntryPoint
@@ -197,6 +199,7 @@ private const val SYSTEM_SPLASH_HANDOFF_MS = 150L
 
 @androidx.annotation.OptIn(UnstableApi::class)
 @AndroidEntryPoint
+@Suppress("DEPRECATION")
 class MainActivity : ComponentActivity() {
 
     private val playerViewModel: PlayerViewModel by viewModels()
@@ -222,6 +225,23 @@ class MainActivity : ComponentActivity() {
     @CallSuper
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLocaleManager.wrapContext(newBase))
+    }
+
+    /**
+     * Some Samsung Android 8 builds throw a SecurityException from Activity.reportFullyDrawn
+     * ("asks to run as user -1 but is calling from user 0"). Fully-drawn reporting is only
+     * telemetry, so swallow the OEM bug instead of crashing on cold start.
+     */
+    override fun reportFullyDrawn() {
+        if (!isLegacyAndroid) {
+            super.reportFullyDrawn()
+            return
+        }
+        try {
+            super.reportFullyDrawn()
+        } catch (security: SecurityException) {
+            LogUtils.w(this, "reportFullyDrawn ignored: ${security.message}")
+        }
     }
 
     @OptIn(ExperimentalPermissionsApi::class)
@@ -362,7 +382,12 @@ class MainActivity : ComponentActivity() {
             val permissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 listOf(Manifest.permission.READ_MEDIA_AUDIO, Manifest.permission.POST_NOTIFICATIONS)
             } else {
-                listOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+                buildList {
+                    add(Manifest.permission.READ_EXTERNAL_STORAGE)
+                    if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P) {
+                        add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                    }
+                }
             }
             @OptIn(ExperimentalPermissionsApi::class)
             val permissionState = rememberMultiplePermissionsState(permissions = permissions)
@@ -700,9 +725,7 @@ class MainActivity : ComponentActivity() {
         val navBackStackEntry by navController.currentBackStackEntryAsState()
         val currentRoute = navBackStackEntry?.destination?.route
         var isSearchBarActive by rememberSaveable { mutableStateOf(false) }
-        val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
-        val useNavigationRail =
-            windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
+        val useNavigationRail = rememberUseNavigationRail()
 
         val routesWithHiddenNavigationBar = remember {
             setOf(
@@ -979,8 +1002,29 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 ) { innerPadding ->
+                    // Master animation set: the content behind the player blurs as the player
+                    // sheet expands. Skipped entirely when "Disable Blur Effects" is on.
+                    val masterAnimationsEnabled by playerViewModel.masterAnimationsEnabled.collectAsStateWithLifecycle()
+                    val disableBlurAllOver by playerViewModel.disableBlurAllOver.collectAsStateWithLifecycle()
+                    val predictiveBackCollapseFraction by playerViewModel.predictiveBackCollapseFraction.collectAsStateWithLifecycle()
+                    val behindPlayerBlurCache = remember { com.lostf1sh.pixelplayeross.presentation.components.BlurEffectCache() }
                     Box(
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .graphicsLayer {
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                    if (!masterAnimationsEnabled || disableBlurAllOver) {
+                                        renderEffect = null
+                                    } else {
+                                        val expansion = playerViewModel.playerContentExpansionFraction.value
+                                        val fraction = (expansion * (1f - predictiveBackCollapseFraction)).coerceIn(0f, 1f)
+                                        // Quantize to 2px steps: rebuild the RenderEffect only when the
+                                        // blur crosses a step, reuse the cached object otherwise.
+                                        val quantizedBlurPx = (fraction * 120f / 2f).roundToInt() * 2f
+                                        renderEffect = behindPlayerBlurCache.get(quantizedBlurPx)
+                                    }
+                                }
+                            }
                     ) {
                         AppNavigation(
                             playerViewModel = playerViewModel,

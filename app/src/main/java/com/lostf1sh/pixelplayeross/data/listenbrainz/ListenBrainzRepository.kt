@@ -31,6 +31,7 @@ class InvalidServerUrlException : IllegalArgumentException("Invalid ListenBrainz
  * Scrobbling is opt-in: with no stored token, every path here is a no-op.
  */
 @Singleton
+@Suppress("DEPRECATION")
 class ListenBrainzRepository @Inject constructor(
     private val api: ListenBrainzApiService,
     private val listenBrainzDao: ListenBrainzDao,

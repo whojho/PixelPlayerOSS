@@ -50,6 +50,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessTime
 import androidx.compose.material.icons.rounded.Bookmark
@@ -63,7 +64,6 @@ import androidx.compose.material.icons.rounded.FilterAlt
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SelectAll
-import androidx.compose.material.icons.rounded.Sort
 import androidx.compose.material.icons.rounded.SortByAlpha
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.AlertDialog
@@ -1293,7 +1293,7 @@ private fun BookmarkActionFabMenu(
                 )
             ) {
                 Icon(
-                    imageVector = if (expanded) Icons.Rounded.Close else Icons.Rounded.Sort,
+                    imageVector = if (expanded) Icons.Rounded.Close else Icons.AutoMirrored.Rounded.Sort,
                     contentDescription = if (expanded) "Close bookmark actions" else "Open bookmark actions",
                     tint = lerpColor(fabClosedContent, fabOpenContent, checkedProgress)
                 )
