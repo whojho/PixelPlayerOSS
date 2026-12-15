@@ -2,15 +2,15 @@
   <img src="assets/PixelPlayerOSS.svg" alt="PixelPlayerOSS icon" height="220"/>
 </p>
 
-<h1 align="center">PixelPlayerOSS</h1>
+<h1 align="center">LarpPlayer</h1>
 
 <p align="center">
   A free, offline-first Android music player with a Material 3 interface and optional self-hosted streaming.
 </p>
 
 <p align="center">
-  <a href="https://github.com/PixelPlayerHQ/PixelPlayerOSS/releases/latest">
-    <img src="https://img.shields.io/github/v/release/PixelPlayerHQ/PixelPlayerOSS?include_prereleases&logo=github&style=for-the-badge&label=Latest%20Release" alt="Latest release">
+  <a href="https://github.com/whojho/PixelPlayerOSS/releases/latest">
+    <img src="https://img.shields.io/github/v/release/whojho/PixelPlayerOSS?include_prereleases&logo=github&style=for-the-badge&label=Latest%20Release" alt="Latest release">
   </a>
   <a href="https://f-droid.org/packages/com.lostf1sh.pixelplayeross/">
     <img src="https://img.shields.io/f-droid/v/com.lostf1sh.pixelplayeross?logo=fdroid&style=for-the-badge&label=F-Droid" alt="F-Droid version">
