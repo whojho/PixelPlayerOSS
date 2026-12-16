@@ -55,6 +55,7 @@ Cloud playback is limited to self-hosted sources: Navidrome/Subsonic and Jellyfi
 | Metadata | On-demand MusicBrainz matching for recording, release, and artist identifiers |
 | UI | Jetpack Compose, Material 3, dynamic color, light/dark themes, Glance widgets, animated player surfaces |
 | Backup | Preferences, playlists, favorites, lyrics, stats, and app state backup/restore |
+| Plugins | Sandboxed Lua plugins (ZIP install, commands, storage/HTTP/player APIs) |
 
 ## Online Services
 
@@ -167,6 +168,12 @@ app/src/main/java/io/github/whojho/larpplayer/
 
 baselineprofile/      Macrobenchmark and baseline profile generation
 ```
+
+## Plugins
+
+LarpPlayer includes a sandboxed Lua plugin system (Settings > Developer Options > Plugins). Plugins can react to playback events, expose commands in the UI, store small data, and optionally use HTTP/player control APIs when granted permissions.
+
+See [docs/PLUGINS.md](docs/PLUGINS.md) for the manifest format, Lua API, limits, and troubleshooting.
 
 ## Tech Stack
 
