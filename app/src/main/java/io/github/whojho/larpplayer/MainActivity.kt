@@ -1,4 +1,4 @@
-package io.github.whojho.larpplayer
+﻿package io.github.whojho.larpplayer
 
 import io.github.whojho.larpplayer.presentation.navigation.navigateSafely
 
@@ -120,6 +120,7 @@ import io.github.whojho.larpplayer.data.preferences.sanitizeNavBarCornerRadius
 import io.github.whojho.larpplayer.data.preferences.SidebarShortcutKeys
 import io.github.whojho.larpplayer.data.preferences.ThemePreferencesRepository
 import io.github.whojho.larpplayer.data.preferences.ThemePreset
+import io.github.whojho.larpplayer.presentation.model.SettingsCategory
 import io.github.whojho.larpplayer.data.preferences.InterfaceAppearance
 import io.github.whojho.larpplayer.data.preferences.UserPreferencesRepository
 import io.github.whojho.larpplayer.data.service.MusicService
@@ -215,6 +216,7 @@ class MainActivity : ComponentActivity() {
     private val _pendingPlaylistNavigation = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
     private val _pendingShuffleAll = kotlinx.coroutines.flow.MutableStateFlow(false)
     private val _pendingUpdatesNavigation = kotlinx.coroutines.flow.MutableStateFlow(false)
+    private val _pendingDeepLinkRoute = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
 
     /** Flips when the system splash view is removed; LarpPlayerSplash starts animating then. */
     private val systemSplashGone = mutableStateOf(false)
@@ -519,9 +521,15 @@ class MainActivity : ComponentActivity() {
             }
 
             intent.action == android.content.Intent.ACTION_VIEW && intent.data != null -> {
-                intent.data?.let { uri ->
-                    persistUriPermissionIfNeeded(intent, uri)
-                    playerViewModel.playExternalUri(uri)
+                val uri = intent.data
+                val deepLinkRoute = uri?.let(::resolveAppDeepLinkRoute)
+                if (deepLinkRoute != null) {
+                    _pendingDeepLinkRoute.value = deepLinkRoute
+                } else {
+                    uri?.let {
+                        persistUriPermissionIfNeeded(intent, it)
+                        playerViewModel.playExternalUri(it)
+                    }
                 }
                 clearExternalIntentPayload(intent)
             }
@@ -550,6 +558,89 @@ class MainActivity : ComponentActivity() {
         }
     }
     
+    private fun resolveAppDeepLinkRoute(uri: android.net.Uri): String? {
+        val scheme = uri.scheme?.lowercase() ?: return null
+        if (scheme != "lrpplr" && scheme != "larpplayer") return null
+
+        val segments = buildList {
+            uri.host?.takeIf { it.isNotBlank() }?.let { add(it.lowercase()) }
+            addAll(uri.pathSegments.map { it.lowercase() })
+        }
+        if (segments.isEmpty()) return Screen.Home.route
+
+        fun settingsCategory(category: SettingsCategory, highlight: String? = null): String =
+            Screen.SettingsCategory.createRoute(category.id, highlight)
+
+        return when (segments[0]) {
+            "home" -> Screen.Home.route
+            "search" -> Screen.Search.route
+            "library" -> Screen.Library.route
+            "settings", "setings", "setting" -> when (segments.getOrNull(1)) {
+                null -> Screen.Settings.route
+                "accounts" -> Screen.Accounts.createRoute()
+                "appearance", "theme" -> settingsCategory(SettingsCategory.APPEARANCE)
+                "library" -> settingsCategory(SettingsCategory.LIBRARY)
+                "playback" -> settingsCategory(SettingsCategory.PLAYBACK)
+                "behavior" -> settingsCategory(SettingsCategory.BEHAVIOR)
+                "updates", "update" -> Screen.Updates.route
+                "backup", "restore", "backup_restore", "backup-restore" -> settingsCategory(SettingsCategory.BACKUP_RESTORE)
+                "developer", "dev" -> settingsCategory(SettingsCategory.DEVELOPER)
+                "device", "device_capabilities", "device-capabilities" -> settingsCategory(SettingsCategory.DEVICE_CAPABILITIES)
+                "about" -> settingsCategory(SettingsCategory.ABOUT)
+                "equalizer", "eq" -> Screen.Equalizer.createRoute()
+                "palette", "palette_style", "palette-style" -> Screen.PaletteStyle.createRoute()
+                "experimental" -> Screen.Experimental.createRoute()
+                "plugins" -> Screen.Plugins.route
+                "lyrics" -> Screen.LyricsSettings.createRoute()
+                "navbar", "nav_bar", "nav-bar", "navbarrad", "nav_bar_corner_radius" -> Screen.NavBarCrRad.createRoute()
+                "artists", "artist_settings", "artist-settings" -> Screen.ArtistSettings.createRoute()
+                "delimiters", "delimiter" -> Screen.DelimiterConfig.route
+                "word_delimiters", "word-delimiters", "worddelimiter" -> Screen.WordDelimiterConfig.route
+                "excluded", "excluded_directories", "excluded-directories" -> Screen.ExcludedDirectories.route
+                "cloud" -> when (segments.getOrNull(2)) {
+                    "downloads" -> Screen.CloudDownloads.route
+                    "navidrome" -> Screen.NavidromeDashboard.route
+                    "jellyfin" -> Screen.JellyfinDashboard.route
+                    else -> Screen.Accounts.createRoute()
+                }
+                "applang", "app_lang", "app-language", "language", "lang" -> {
+                    settingsCategory(SettingsCategory.APPEARANCE, "item_appearance_app_language")
+                }
+                else -> {
+                    val category = SettingsCategory.fromId(segments[1])
+                    if (category != null) settingsCategory(category) else null
+                }
+            }
+            "stats" -> Screen.Stats.route
+            "updates" -> Screen.Updates.route
+            "equalizer", "eq" -> Screen.Equalizer.createRoute()
+            "plugins" -> Screen.Plugins.route
+            "about" -> settingsCategory(SettingsCategory.ABOUT)
+            "accounts" -> Screen.Accounts.createRoute()
+            "daily_mix", "daily-mix" -> Screen.DailyMixScreen.route
+            "recently_played", "recently-played" -> Screen.RecentlyPlayed.route
+            "recap" -> segments.getOrNull(1)?.toIntOrNull()?.let { Screen.Recap.createRoute(it) }
+            "duplicates" -> Screen.Duplicates.createRoute()
+            "genre" -> segments.getOrNull(1)?.let { Screen.GenreDetail.createRoute(it) }
+            "album" -> segments.getOrNull(1)?.toLongOrNull()?.let { Screen.AlbumDetail.createRoute(it) }
+            "artist" -> segments.getOrNull(1)?.toLongOrNull()?.let { Screen.ArtistDetail.createRoute(it) }
+            "playlist" -> segments.getOrNull(1)?.let { Screen.PlaylistDetail.createRoute(it) }
+            "cloud" -> when (segments.getOrNull(1)) {
+                "downloads" -> Screen.CloudDownloads.route
+                "navidrome" -> Screen.NavidromeDashboard.route
+                "jellyfin" -> Screen.JellyfinDashboard.route
+                else -> Screen.Accounts.createRoute()
+            }
+            "audio_bookmarks", "audio-bookmarks", "bookmarks" -> {
+                val songId = segments.getOrNull(1)
+                if (songId.isNullOrBlank()) Screen.AudioBookmarks.route
+                else Screen.AudioBookmarkFolder.createRoute(songId)
+            }
+            else -> null
+        }
+    }
+
+
     private fun resolveStreamUri(intent: Intent): android.net.Uri? {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             intent.getParcelableExtra(android.content.Intent.EXTRA_STREAM, android.net.Uri::class.java)?.let { return it }
@@ -679,6 +770,19 @@ class MainActivity : ComponentActivity() {
                 delay(100)
             }
             _pendingUpdatesNavigation.value = false
+        }
+
+        val pendingDeepLinkRoute by _pendingDeepLinkRoute.collectAsStateWithLifecycle()
+        LaunchedEffect(pendingDeepLinkRoute) {
+            val route = pendingDeepLinkRoute ?: return@LaunchedEffect
+            repeat(50) {
+                if (navController.navigateSafely(route)) {
+                    _pendingDeepLinkRoute.value = null
+                    return@LaunchedEffect
+                }
+                delay(100)
+            }
+            _pendingDeepLinkRoute.value = null
         }
 
         var canShowLoadingIndicator by remember { mutableStateOf(false) }
@@ -1442,3 +1546,4 @@ private class DynamicSmoothCornerShape(
         }
     }
 }
+
