@@ -1,4 +1,4 @@
-package io.github.whojho.larpplayer.data.update
+﻿package io.github.whojho.larpplayer.data.update
 
 import android.os.Build
 import io.github.whojho.larpplayer.BuildConfig
@@ -49,14 +49,14 @@ class AppReleaseSource @Inject constructor(
     }
 
     companion object {
-        private const val PROJECT_URL = "https://github.com/LarpPlayerHQ/LarpPlayer"
+        private const val PROJECT_URL = "https://github.com/whojho/PixelPlayerOSS"
 
         /** Release applicationId; debug builds add a suffix but should still see real releases. */
         internal const val PUBLISHED_PACKAGE = "io.github.whojho.larpplayer"
         private const val FDROID_API = "https://f-droid.org/api/v1/packages"
         private const val FDROID_REPO = "https://f-droid.org/repo"
         private const val GITHUB_RELEASES_API =
-            "https://api.github.com/repos/LarpPlayerHQ/LarpPlayer/releases?per_page=30"
+            "https://api.github.com/repos/whojho/PixelPlayerOSS/releases?per_page=30"
 
         fun fdroidPageUrl(packageName: String) = "https://f-droid.org/packages/$packageName/"
 
