@@ -135,6 +135,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+@Suppress("DEPRECATION")
 fun EmbeddedLyricsPane(
     stablePlayerStateFlow: StateFlow<StablePlayerState>,
     playbackPositionFlow: StateFlow<Long>,
@@ -619,7 +620,7 @@ fun EmbeddedLyricsPane(
                             label = "lyricsModeSwitch"
                         ) { isSyncedMode ->
                             if (isSyncedMode) {
-                                lyrics?.synced?.let { synced: List<SyncedLine> ->
+                                lyrics.synced?.let { synced: List<SyncedLine> ->
                                     val syncedLines: ImmutableList<SyncedLine> = remember(synced) { synced.toImmutableList() }
                                     SyncedLyricsList(
                                         modifier = Modifier
@@ -682,7 +683,7 @@ fun EmbeddedLyricsPane(
                                     )
                                 }
                             } else {
-                                lyrics?.plain?.let { plain: List<String> ->
+                                lyrics.plain?.let { plain: List<String> ->
                                     LazyColumn(
                                         modifier = Modifier
                                             .fillMaxSize()

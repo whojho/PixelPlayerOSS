@@ -77,6 +77,7 @@ import kotlinx.collections.immutable.ImmutableList
  */
 @OptIn(UnstableApi::class)
 @Composable
+@Suppress("DEPRECATION")
 fun GenreCategoriesGrid(
     genres: ImmutableList<Genre>,
     onGenreClick: (Genre) -> Unit,

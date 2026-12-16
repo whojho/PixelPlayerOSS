@@ -92,6 +92,7 @@ internal fun moveTabByKey(tabs: List<String>, fromKey: Any?, toKey: Any?): List<
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
+@Suppress("DEPRECATION")
 fun ReorderTabsSheet(
     tabs: ImmutableList<String>,
     onReorder: (List<String>) -> Unit,

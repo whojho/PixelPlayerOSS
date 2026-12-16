@@ -117,6 +117,7 @@ private data class PlayerUiSheetSliceV2(
  */
 @androidx.annotation.OptIn(UnstableApi::class)
 @Composable
+@Suppress("DEPRECATION")
 fun UnifiedPlayerSheetV2(
     playerViewModel: PlayerViewModel,
     sheetCollapsedTargetY: Float,

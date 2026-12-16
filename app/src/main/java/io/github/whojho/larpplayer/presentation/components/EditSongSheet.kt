@@ -997,6 +997,7 @@ data class CoverArtCropResult(
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
+@Suppress("DEPRECATION")
 fun CoverArtCropperDialog(
     sourceUri: Uri,
     onDismiss: () -> Unit,

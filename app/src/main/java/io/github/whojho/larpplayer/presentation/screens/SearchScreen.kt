@@ -171,6 +171,7 @@ private const val MAX_ALBUM_MULTI_SELECTION = 6
 @androidx.annotation.OptIn(UnstableApi::class)
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
+@Suppress("DEPRECATION")
 fun SearchScreen(
     paddingValues: PaddingValues,
     playerViewModel: PlayerViewModel = sharedPlayerViewModel(),

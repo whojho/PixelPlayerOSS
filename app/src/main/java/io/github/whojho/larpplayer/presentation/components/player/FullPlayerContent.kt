@@ -143,6 +143,7 @@ import io.github.whojho.larpplayer.presentation.components.scoped.rememberSmooth
 import io.github.whojho.larpplayer.presentation.components.subcomps.FetchLyricsDialog
 import io.github.whojho.larpplayer.presentation.viewmodel.LyricsSearchUiState
 import io.github.whojho.larpplayer.presentation.viewmodel.PlayerSheetState
+import io.github.whojho.larpplayer.presentation.viewmodel.MixPlaybackViewModel
 import io.github.whojho.larpplayer.presentation.viewmodel.PlayerViewModel
 import io.github.whojho.larpplayer.ui.theme.RoundedSans
 import io.github.whojho.larpplayer.utils.AudioMetaUtils.mimeTypeToFormat
@@ -210,6 +211,7 @@ enum class FoldableRightPane {
 @SuppressLint("StateFlowValueCalledInComposition")
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
+@Suppress("DEPRECATION")
 fun FullPlayerContent(
     currentSong: Song?,
     currentPlaybackQueue: ImmutableList<Song>,
@@ -1910,12 +1912,21 @@ private fun PlayerProgressBarSection(
             displayAudioMetaLabel = null
         }
     }
-    val durationForCalc = displayDurationValue.coerceAtLeast(1L)
+    // In a mix playlist the part of the song used for mixing isn't part of the bar: the bar is
+    // the song up to the mix point, and the next song's cover and bar take over from there.
+    val mixPlaybackViewModel: MixPlaybackViewModel = hiltViewModel()
+    val scheduledMixes by mixPlaybackViewModel.mixes.collectAsStateWithLifecycle()
+    val mixStartMs = scheduledMixes
+        .firstOrNull { it.songId == songId }
+        ?.takeIf { it.outPointMs in 1 until displayDurationValue }
+        ?.outPointMs
+    val barDurationValue = mixStartMs ?: displayDurationValue
+    val durationForCalc = barDurationValue.coerceAtLeast(1L)
     
     val (smoothProgressState, _) = rememberSmoothProgress(
         isPlayingProvider = isPlayingProvider,
         currentPositionProvider = currentPositionProvider,
-        totalDuration = displayDurationValue,
+        totalDuration = barDurationValue,
         sampleWhilePlayingMs = if (shouldRunRealtimeUpdates && isExpanded) 180L else 500L,
         sampleWhilePausedMs = 800L,
         isVisible = shouldSampleProgress
@@ -1959,10 +1970,10 @@ private fun PlayerProgressBarSection(
         }
     }
 
-    val effectivePositionState = remember(durationForCalc, animatedProgressState, isVisible, displayDurationValue) {
+    val effectivePositionState = remember(durationForCalc, animatedProgressState, isVisible, barDurationValue) {
         derivedStateOf {
              val progress = animatedProgressState.value
-             (progress * durationForCalc).roundToLong().coerceIn(0L, displayDurationValue)
+             (progress * durationForCalc).roundToLong().coerceIn(0L, barDurationValue)
         }
     }
 
@@ -2029,7 +2040,7 @@ private fun PlayerProgressBarSection(
 
             EfficientTimeLabels(
                 positionState = effectivePositionState,
-                duration = displayDurationValue,
+                duration = barDurationValue,
                 isVisible = isVisible,
                 textColor = timeTextColor,
                 audioMetaLabel = displayAudioMetaLabel,

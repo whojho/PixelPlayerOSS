@@ -55,6 +55,7 @@ data class BluetoothAudioDeviceState(
  * - System callback registration and lifecycle management
  */
 @Singleton
+@Suppress("DEPRECATION")
 class ConnectivityStateHolder @Inject constructor(
     @ApplicationContext private val context: Context
 ) {

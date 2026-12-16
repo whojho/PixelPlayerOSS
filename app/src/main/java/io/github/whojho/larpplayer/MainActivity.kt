@@ -199,6 +199,7 @@ private const val SYSTEM_SPLASH_HANDOFF_MS = 150L
 
 @androidx.annotation.OptIn(UnstableApi::class)
 @AndroidEntryPoint
+@Suppress("DEPRECATION")
 class MainActivity : ComponentActivity() {
 
     private val playerViewModel: PlayerViewModel by viewModels()

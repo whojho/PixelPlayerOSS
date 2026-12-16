@@ -1,5 +1,6 @@
 package io.github.whojho.larpplayer.data.repository
 
+import io.github.whojho.larpplayer.data.model.MixTransition
 import io.github.whojho.larpplayer.data.model.TransitionResolution
 import io.github.whojho.larpplayer.data.model.TransitionRule
 import io.github.whojho.larpplayer.data.model.TransitionSettings
@@ -26,6 +27,20 @@ interface TransitionRepository {
         fromTrackId: String?,
         toTrackId: String?
     ): Flow<TransitionResolution>
+
+    /** Whether the playlist is a DJ-style mix. */
+    fun isMixEnabled(playlistId: String): Flow<Boolean>
+
+    /** Ids of every mix playlist; emits when any playlist is turned into a mix or back. */
+    fun mixEnabledPlaylistIds(): Flow<Set<String>>
+
+    suspend fun setMixEnabled(playlistId: String, enabled: Boolean)
+
+    /**
+     * The authored mix transition for a pair in a playlist, or null when the pair has none
+     * (callers then build an Auto transition).
+     */
+    fun getMixTransition(playlistId: String, fromTrackId: String, toTrackId: String): Flow<MixTransition?>
 
     /**
      * Gets all rules defined for a specific playlist.
