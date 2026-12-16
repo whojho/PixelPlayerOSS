@@ -4,14 +4,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/LarpPlayerHQ/LarpPlayer/releases/latest">
-    <img src="https://img.shields.io/github/v/release/LarpPlayerHQ/LarpPlayer?include_prereleases&logo=github&style=for-the-badge&label=Latest%20Release" alt="Latest release">
-  </a>
-  <a href="https://f-droid.org/packages/io.github.whojho.larpplayer/">
-    <img src="https://img.shields.io/f-droid/v/io.github.whojho.larpplayer?logo=fdroid&style=for-the-badge&label=F-Droid" alt="F-Droid version">
-  </a>
-  <a href="https://github.com/LarpPlayerHQ/LarpPlayer/releases">
-    <img src="https://img.shields.io/github/downloads/LarpPlayerHQ/LarpPlayer/total?logo=github&style=for-the-badge" alt="Total downloads">
+  <a href="https://github.com/LarpPlayerHQ/PixelPlayerOSS/releases/latest">
+
+  <a href="https://github.com/LarpPlayerHQ/PixelPlayerOSS/releases">
   </a>
   <a href="https://github.com/sponsors/whojho">
     <img src="https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub Sponsors">
