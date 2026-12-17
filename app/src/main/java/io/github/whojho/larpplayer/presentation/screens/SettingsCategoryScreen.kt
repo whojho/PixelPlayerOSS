@@ -925,6 +925,38 @@ fun SettingsCategoryScreen(
                                 }
                             }
 
+                            SettingsSubsection(title = stringResource(R.string.setcat_bg_clips_section)) {
+                                val clipsEnabled by settingsViewModel.backgroundClipsEnabled.collectAsStateWithLifecycle()
+                                val clipDelayMs by settingsViewModel.backgroundClipStartDelayMs.collectAsStateWithLifecycle()
+                                val clipDelayTemplate = stringResource(R.string.setcat_bg_clips_delay_value)
+                                var clipDelayDraft by remember(clipDelayMs) { mutableStateOf(clipDelayMs / 1000f) }
+                                SwitchSettingItem(
+                                    title = stringResource(R.string.setcat_bg_clips_title),
+                                    subtitle = stringResource(R.string.setcat_bg_clips_subtitle),
+                                    checked = clipsEnabled,
+                                    onCheckedChange = { settingsViewModel.setBackgroundClipsEnabled(it) },
+                                    leadingIcon = { Icon(Icons.Rounded.Timer, null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_appearance_bg_clips", highlightKey)
+                                )
+                                if (clipsEnabled) {
+                                    SliderSettingsItem(
+                                        label = stringResource(R.string.setcat_bg_clips_delay_label),
+                                        value = clipDelayDraft,
+                                        valueRange = 0f..5f,
+                                        steps = 9,
+                                        onValueChange = { clipDelayDraft = it },
+                                        onValueChangeFinished = {
+                                            val selectedMs = (clipDelayDraft * 1000f).toLong()
+                                            if (selectedMs != clipDelayMs) {
+                                                settingsViewModel.setBackgroundClipStartDelayMs(selectedMs)
+                                            }
+                                        },
+                                        valueText = { value -> clipDelayTemplate.format("%.1f".format(value)) },
+                                        modifier = Modifier.settingHighlight("item_appearance_bg_clips_delay", highlightKey)
+                                    )
+                                }
+                            }
+
                             SettingsSubsection(
                                 title = stringResource(R.string.setcat_app_navigation_section),
                                 addBottomSpace = false

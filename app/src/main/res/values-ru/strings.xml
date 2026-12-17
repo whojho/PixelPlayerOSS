@@ -265,4 +265,15 @@
     <string name="musicbrainz_applied">Идентификаторы MusicBrainz сохранены. Отсутствующий год и названия-заглушки были дополнены.</string>
     <string name="cloud_playlist_download">Скачать плейлист</string>
     <string name="song_edit_sd_card_blocked">Не удалось сохранить теги: на Android %1$s нельзя записывать в файлы на SD-карте. Скопируйте трек во внутреннюю память.</string>
+
+    <string name="setcat_bg_clips_section">Фоновые клипы</string>
+    <string name="setcat_bg_clips_title">Фоновые клипы в плеере</string>
+    <string name="setcat_bg_clips_subtitle">Показывать привязанный к песне клип на фоне полного плеера</string>
+    <string name="setcat_bg_clips_delay_label">Задержка запуска клипа</string>
+    <string name="setcat_bg_clips_delay_value">%1$s с</string>
+    <string name="edit_song_clip_title">Фоновый клип</string>
+    <string name="edit_song_clip_attach">Привязать клип</string>
+    <string name="edit_song_clip_replace">Заменить клип</string>
+    <string name="edit_song_clip_remove">Убрать клип</string>
+    <string name="edit_song_clip_unavailable">Файл недоступен</string>
 </resources>

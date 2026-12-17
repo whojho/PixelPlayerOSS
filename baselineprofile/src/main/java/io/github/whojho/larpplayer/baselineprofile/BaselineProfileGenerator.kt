@@ -77,6 +77,40 @@ class BaselineProfileGenerator {
         }
     }
 
+    /**
+     * Full player with a background clip. Opens the player, waits past the sheet-settled +
+     * start-delay window so the clip layer composes, then exercises play/pause and an
+     * app background/foreground round trip (the clip pauses and resumes). For the video path
+     * itself to be profiled, bind a clip to the first library song on the benchmark device
+     * (song editor -> "Attach clip"); without one the layer still runs, just without ExoPlayer.
+     */
+    @Test
+    fun generateBackgroundClipPlayerProfile() {
+        val packageName = benchmarkTargetPackageName()
+
+        rule.collect(
+            packageName = packageName,
+            includeInStartupProfile = false,
+            maxIterations = 5,
+            stableIterations = 3
+        ) {
+            try {
+                setupBenchmarkPermissions(packageName)
+                runStep("Startup", requireAppBefore = false) { startBenchmarkActivity(packageName) }
+                runStep("Library Refresh") { primeLibraryForPlayback() }
+                runStep("Full player with background clip") { runBackgroundClipPlayerFlow(packageName) }
+
+                Log.d(TAG, "--- BACKGROUND CLIP FLOW FINISHED ---")
+            } catch (e: Exception) {
+                Log.e(TAG, "Fatal error: ${e}")
+                e.printStackTrace()
+                throw e
+            } finally {
+                pressHome()
+            }
+        }
+    }
+
     private fun MacrobenchmarkScope.runStep(
         name: String,
         requireAppBefore: Boolean = true,
@@ -245,6 +279,44 @@ class BaselineProfileGenerator {
             scrollDownAndUp()
         }
         clickTab("Home|Inicio")
+    }
+
+    private fun MacrobenchmarkScope.runBackgroundClipPlayerFlow(packageName: String) {
+        clickTab("Library|Biblioteca")
+        waitForLibraryContent()
+        clickFirstContentRow()
+        waitForUi(EXTRA_UI_WAIT_MS)
+        clickTab("Home|Inicio")
+        waitForUi()
+
+        val playerPattern = pattern("Player|Reproductor|Mini|Car[aá]tula|Cover|Album Art")
+        val miniPlayer = findByTextOrDescription(playerPattern, SHORT_WAIT_MS)
+        if (miniPlayer != null) {
+            click(miniPlayer)
+        } else {
+            tap(device.displayWidth / 2, (device.displayHeight * 0.86).toInt(), "open mini player fallback")
+        }
+        // Expand animation, then the default 1 s clip start delay, then the first clip frame.
+        waitForUi(CLIP_SETTLE_WAIT_MS)
+
+        val playPausePattern = pattern("Play|Pause|Reproducir|Pausar")
+        repeat(2) {
+            findByDescription(playPausePattern, SHORT_WAIT_MS)?.let { click(it) }
+            waitForUi(EXTRA_UI_WAIT_MS)
+        }
+
+        // Background/foreground round trip: the clip pauses on stop and resumes on start.
+        pressHome()
+        waitForUi(TINY_WAIT_MS)
+        startActivityAndWait { intent -> intent.putExtra(BENCHMARK_EXTRA, true) }
+        waitForAppForeground("After returning to the clip player", packageName, APP_START_TIMEOUT_MS)
+        waitForUi(EXTRA_UI_WAIT_MS)
+
+        if (clickOptional(pattern("Queue|Cola"), timeoutMs = SHORT_WAIT_MS)) {
+            waitForUi(EXTRA_UI_WAIT_MS)
+            pressBackAndWait()
+        }
+        pressBackAndWait()
     }
 
     private fun MacrobenchmarkScope.runPlayerSheetFlow() {
@@ -617,6 +689,7 @@ class BaselineProfileGenerator {
         private const val SHORT_WAIT_MS = 1_500L
         private const val DEFAULT_UI_WAIT_MS = 900L
         private const val EXTRA_UI_WAIT_MS = 1_800L
+        private const val CLIP_SETTLE_WAIT_MS = 3_500L
         private const val LIBRARY_SYNC_MIN_WAIT_MS = 12_000L
     }
 }

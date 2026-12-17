@@ -30,6 +30,8 @@ import io.github.whojho.larpplayer.data.database.MIGRATION_3_4
 import io.github.whojho.larpplayer.data.database.MIGRATION_4_5
 import io.github.whojho.larpplayer.data.database.MIGRATION_5_6
 import io.github.whojho.larpplayer.data.database.MIGRATION_6_7
+import io.github.whojho.larpplayer.data.database.MIGRATION_7_8
+import io.github.whojho.larpplayer.data.database.SongVideoDao
 import io.github.whojho.larpplayer.data.database.MusicDao
 import io.github.whojho.larpplayer.data.database.OfflineTrackDao
 import io.github.whojho.larpplayer.data.database.LarpPlayerDatabase
@@ -44,6 +46,8 @@ import io.github.whojho.larpplayer.data.network.lyrics.LrcLibApiService
 import io.github.whojho.larpplayer.data.repository.ArtistImageRepository
 import io.github.whojho.larpplayer.data.repository.AudioBookmarkRepository
 import io.github.whojho.larpplayer.data.repository.AudioBookmarkRepositoryImpl
+import io.github.whojho.larpplayer.data.repository.SongVideoRepository
+import io.github.whojho.larpplayer.data.repository.SongVideoRepositoryImpl
 import io.github.whojho.larpplayer.data.repository.LyricsRepository
 import io.github.whojho.larpplayer.data.repository.LyricsRepositoryImpl
 import io.github.whojho.larpplayer.data.repository.MediaStoreSongRepository
@@ -141,6 +145,7 @@ object AppModule {
                 MIGRATION_4_5,
                 MIGRATION_5_6,
                 MIGRATION_6_7,
+                MIGRATION_7_8,
             )
             .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
 
@@ -336,6 +341,14 @@ object AppModule {
     ): TransitionRepository {
         return transitionRepositoryImpl
     }
+
+    @Provides
+    @Singleton
+    fun provideSongVideoDao(database: LarpPlayerDatabase): SongVideoDao = database.songVideoDao()
+
+    @Provides
+    @Singleton
+    fun provideSongVideoRepository(impl: SongVideoRepositoryImpl): SongVideoRepository = impl
 
     @Provides
     @Singleton

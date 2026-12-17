@@ -837,6 +837,20 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    val backgroundClipsEnabled: StateFlow<Boolean> = userPreferencesRepository.backgroundClipsEnabledFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
+
+    val backgroundClipStartDelayMs: StateFlow<Long> = userPreferencesRepository.backgroundClipStartDelayMsFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 1000L)
+
+    fun setBackgroundClipsEnabled(enabled: Boolean) {
+        viewModelScope.launch { userPreferencesRepository.setBackgroundClipsEnabled(enabled) }
+    }
+
+    fun setBackgroundClipStartDelayMs(delayMs: Long) {
+        viewModelScope.launch { userPreferencesRepository.setBackgroundClipStartDelayMs(delayMs) }
+    }
+
     val playbackSpeed: StateFlow<Float> = userPreferencesRepository.playbackSpeedFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 1.0f)
 

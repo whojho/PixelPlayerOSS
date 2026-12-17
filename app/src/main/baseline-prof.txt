@@ -1,0 +1,16 @@
+# Hand-written rules, merged with the generated profile (app/src/release/generated/baselineProfiles).
+# The generated profile was missing the full player's hot path; keep it covered even when a
+# generation run doesn't open the player.
+HSPLio/github/whojho/larpplayer/presentation/components/player/FullPlayerContentKt*;->**(**)**
+HSPLio/github/whojho/larpplayer/presentation/components/player/AnimatedPlaybackControlsKt*;->**(**)**
+HSPLio/github/whojho/larpplayer/presentation/components/player/MorphingPlayPauseIconKt*;->**(**)**
+HSPLio/github/whojho/larpplayer/presentation/components/player/BackgroundClipLayerKt*;->**(**)**
+HSPLio/github/whojho/larpplayer/presentation/components/player/BackgroundClipPolicyKt*;->**(**)**
+HSPLio/github/whojho/larpplayer/presentation/viewmodel/AudioBookmarksViewModel*;->**(**)**
+HSPLio/github/whojho/larpplayer/presentation/viewmodel/BackgroundClipViewModel*;->**(**)**
+Lio/github/whojho/larpplayer/presentation/components/player/FullPlayerContentKt*;
+Lio/github/whojho/larpplayer/presentation/components/player/AnimatedPlaybackControlsKt*;
+Lio/github/whojho/larpplayer/presentation/components/player/MorphingPlayPauseIconKt*;
+Lio/github/whojho/larpplayer/presentation/components/player/BackgroundClipLayerKt*;
+Lio/github/whojho/larpplayer/presentation/viewmodel/AudioBookmarksViewModel*;
+Lio/github/whojho/larpplayer/presentation/viewmodel/BackgroundClipViewModel*;

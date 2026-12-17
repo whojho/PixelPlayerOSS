@@ -675,6 +675,15 @@ fun FullPlayerContent(
         )
     }
 
+    // Background clip: behind the Scaffold; emits nothing until the sheet is fully open.
+    BackgroundClipHost(
+        songId = song.id,
+        currentSheetState = currentSheetState,
+        allowRealtimeUpdates = allowRealtimeUpdates,
+        isPlayingProvider = isPlayingProvider,
+        isOverlayOpen = showLyricsSheet || showSongInfoBottomSheet || showAudioOutputSheet
+    )
+
     Scaffold(
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets.safeDrawing,

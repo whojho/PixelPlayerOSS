@@ -209,3 +209,21 @@ val MIGRATION_6_7 = object : Migration(6, 7) {
         db.execSQL("ALTER TABLE `transition_rules` ADD COLUMN `mixJson` TEXT")
     }
 }
+
+/**
+ * Background clips: a song can have a video attached, stored apart from `songs` so it survives a
+ * library rescan.
+ */
+val MIGRATION_7_8 = object : Migration(7, 8) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `song_video` (" +
+                "`songId` TEXT NOT NULL, " +
+                "`videoUri` TEXT NOT NULL, " +
+                "`title` TEXT NOT NULL, " +
+                "`artist` TEXT NOT NULL, " +
+                "`createdAt` INTEGER NOT NULL, " +
+                "PRIMARY KEY(`songId`))"
+        )
+    }
+}

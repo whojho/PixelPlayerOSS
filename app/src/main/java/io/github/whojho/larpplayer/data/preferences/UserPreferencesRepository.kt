@@ -272,6 +272,8 @@ constructor(
             longPreferencesKey("advanced_performance_diagnostics_expires_at_epoch_ms")
         val IMMERSIVE_LYRICS_ENABLED = booleanPreferencesKey("immersive_lyrics_enabled")
         val IMMERSIVE_LYRICS_TIMEOUT = longPreferencesKey("immersive_lyrics_timeout")
+        val BACKGROUND_CLIPS_ENABLED = booleanPreferencesKey("background_clips_enabled")
+        val BACKGROUND_CLIP_START_DELAY_MS = longPreferencesKey("background_clip_start_delay_ms")
         val USE_ANIMATED_LYRICS = booleanPreferencesKey("use_animated_lyrics")
         val ANIMATED_LYRICS_BLUR_ENABLED = booleanPreferencesKey("animated_lyrics_blur_enabled")
         val ANIMATED_LYRICS_BLUR_STRENGTH = androidx.datastore.preferences.core.floatPreferencesKey("animated_lyrics_blur_strength")
@@ -787,6 +789,30 @@ constructor(
     suspend fun setImmersiveLyricsTimeout(timeout: Long) {
         dataStore.edit { preferences ->
             preferences[PreferencesKeys.IMMERSIVE_LYRICS_TIMEOUT] = timeout
+        }
+    }
+
+    /** Whether a clip attached to the current song plays behind the full player. On by default. */
+    val backgroundClipsEnabledFlow: Flow<Boolean> =
+            dataStore.data.map { preferences ->
+                preferences[PreferencesKeys.BACKGROUND_CLIPS_ENABLED] ?: true
+            }
+
+    /** How long after the sheet finishes expanding the clip starts. 0..5000 ms, 1000 by default. */
+    val backgroundClipStartDelayMsFlow: Flow<Long> =
+            dataStore.data.map { preferences ->
+                (preferences[PreferencesKeys.BACKGROUND_CLIP_START_DELAY_MS] ?: 1000L).coerceIn(0L, 5000L)
+            }
+
+    suspend fun setBackgroundClipsEnabled(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[PreferencesKeys.BACKGROUND_CLIPS_ENABLED] = enabled
+        }
+    }
+
+    suspend fun setBackgroundClipStartDelayMs(delayMs: Long) {
+        dataStore.edit { preferences ->
+            preferences[PreferencesKeys.BACKGROUND_CLIP_START_DELAY_MS] = delayMs.coerceIn(0L, 5000L)
         }
     }
 

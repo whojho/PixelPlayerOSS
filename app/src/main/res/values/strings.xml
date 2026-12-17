@@ -312,4 +312,14 @@
     <string name="musicbrainz_applied">MusicBrainz identifiers saved. Missing year and placeholder names were enriched.</string>
     <string name="song_edit_sd_card_blocked">Cannot edit tags: Android %1$s does not allow writing to files on an SD card. Copy the song to internal storage.</string>
 
+    <string name="setcat_bg_clips_section">Background clips</string>
+    <string name="setcat_bg_clips_title">Background clips in the player</string>
+    <string name="setcat_bg_clips_subtitle">Play a video attached to the song behind the full player</string>
+    <string name="setcat_bg_clips_delay_label">Clip start delay</string>
+    <string name="setcat_bg_clips_delay_value">%1$s s</string>
+    <string name="edit_song_clip_title">Background clip</string>
+    <string name="edit_song_clip_attach">Attach clip</string>
+    <string name="edit_song_clip_replace">Replace clip</string>
+    <string name="edit_song_clip_remove">Remove clip</string>
+    <string name="edit_song_clip_unavailable">File unavailable</string>
 </resources>

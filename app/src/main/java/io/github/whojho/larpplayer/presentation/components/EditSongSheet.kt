@@ -360,6 +360,10 @@ private fun EditSongContent(
             }
 
             item {
+                SongClipEditorSection(song = song, modifier = Modifier.fillMaxWidth())
+            }
+
+            item {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         modifier = Modifier.padding(start = 4.dp),
