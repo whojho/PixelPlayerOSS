@@ -14,3 +14,8 @@ Lio/github/whojho/larpplayer/presentation/components/player/MorphingPlayPauseIco
 Lio/github/whojho/larpplayer/presentation/components/player/BackgroundClipLayerKt*;
 Lio/github/whojho/larpplayer/presentation/viewmodel/AudioBookmarksViewModel*;
 Lio/github/whojho/larpplayer/presentation/viewmodel/BackgroundClipViewModel*;
+HSPLio/github/whojho/larpplayer/presentation/components/player/BackgroundClipMiniKt*;->**(**)**
+HSPLio/github/whojho/larpplayer/presentation/components/player/ClipPlaybackController*;->**(**)**
+HSPLio/github/whojho/larpplayer/data/video/ClipSourceResolver*;->**(**)**
+Lio/github/whojho/larpplayer/presentation/components/player/BackgroundClipMiniKt*;
+Lio/github/whojho/larpplayer/presentation/components/player/ClipPlaybackController*;

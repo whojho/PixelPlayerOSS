@@ -276,4 +276,15 @@
     <string name="edit_song_clip_replace">Заменить клип</string>
     <string name="edit_song_clip_remove">Убрать клип</string>
     <string name="edit_song_clip_unavailable">Файл недоступен</string>
+    <string name="setcat_bg_clips_mini_title">Клип за мини-плеером</string>
+    <string name="setcat_bg_clips_mini_subtitle">Показывать тот же клип за свёрнутой панелью, пока играет музыка</string>
+    <string name="setcat_bg_clips_rendered_title">Короткие зацикленные отрезки</string>
+    <string name="setcat_bg_clips_rendered_subtitle">Играть заранее вырезанный беззвучный отрезок 720p вместо полного файла</string>
+    <string name="setcat_bg_clips_segment_label">Длина отрезка</string>
+    <string name="setcat_bg_clips_power_title">Пауза при экономии батареи</string>
+    <string name="setcat_bg_clips_power_subtitle">Останавливать клип в режиме экономии или при заряде ниже 15% без зарядки</string>
+    <string name="edit_song_clip_status_pending">Готовим короткий отрезок…</string>
+    <string name="edit_song_clip_status_rendering">Вырезаем короткий отрезок…</string>
+    <string name="edit_song_clip_status_ready">Короткий отрезок готов</string>
+    <string name="edit_song_clip_status_failed">Играет оригинальный файл</string>
 </resources>

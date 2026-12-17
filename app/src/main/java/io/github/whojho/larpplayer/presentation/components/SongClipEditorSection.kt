@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.whojho.larpplayer.R
+import io.github.whojho.larpplayer.data.database.ClipRenderStatus
 import io.github.whojho.larpplayer.data.model.Song
 import io.github.whojho.larpplayer.presentation.viewmodel.SongClipEditorViewModel
 import kotlinx.coroutines.Dispatchers
@@ -86,6 +87,20 @@ fun SongClipEditorSection(
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
+                        state.renderStatus?.let { status ->
+                            Text(
+                                text = stringResource(
+                                    when (status) {
+                                        ClipRenderStatus.PENDING -> R.string.edit_song_clip_status_pending
+                                        ClipRenderStatus.RENDERING -> R.string.edit_song_clip_status_rendering
+                                        ClipRenderStatus.READY -> R.string.edit_song_clip_status_ready
+                                        ClipRenderStatus.FAILED -> R.string.edit_song_clip_status_failed
+                                    }
+                                ),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                         if (!state.isAvailable) {
                             Text(
                                 text = stringResource(R.string.edit_song_clip_unavailable),

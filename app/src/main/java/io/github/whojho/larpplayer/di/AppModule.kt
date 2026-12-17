@@ -31,6 +31,8 @@ import io.github.whojho.larpplayer.data.database.MIGRATION_4_5
 import io.github.whojho.larpplayer.data.database.MIGRATION_5_6
 import io.github.whojho.larpplayer.data.database.MIGRATION_6_7
 import io.github.whojho.larpplayer.data.database.MIGRATION_7_8
+import io.github.whojho.larpplayer.data.database.MIGRATION_8_9
+import io.github.whojho.larpplayer.data.database.SongVideoCacheDao
 import io.github.whojho.larpplayer.data.database.SongVideoDao
 import io.github.whojho.larpplayer.data.database.MusicDao
 import io.github.whojho.larpplayer.data.database.OfflineTrackDao
@@ -146,6 +148,7 @@ object AppModule {
                 MIGRATION_5_6,
                 MIGRATION_6_7,
                 MIGRATION_7_8,
+                MIGRATION_8_9,
             )
             .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
 
@@ -345,6 +348,10 @@ object AppModule {
     @Provides
     @Singleton
     fun provideSongVideoDao(database: LarpPlayerDatabase): SongVideoDao = database.songVideoDao()
+
+    @Provides
+    @Singleton
+    fun provideSongVideoCacheDao(database: LarpPlayerDatabase): SongVideoCacheDao = database.songVideoCacheDao()
 
     @Provides
     @Singleton

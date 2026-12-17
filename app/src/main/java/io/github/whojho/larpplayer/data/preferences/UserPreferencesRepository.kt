@@ -274,6 +274,10 @@ constructor(
         val IMMERSIVE_LYRICS_TIMEOUT = longPreferencesKey("immersive_lyrics_timeout")
         val BACKGROUND_CLIPS_ENABLED = booleanPreferencesKey("background_clips_enabled")
         val BACKGROUND_CLIP_START_DELAY_MS = longPreferencesKey("background_clip_start_delay_ms")
+        val BACKGROUND_CLIP_PAUSE_ON_POWER_SAVE = booleanPreferencesKey("background_clip_pause_on_power_save")
+        val BACKGROUND_CLIP_USE_RENDERED_SEGMENTS = booleanPreferencesKey("background_clip_use_rendered_segments")
+        val BACKGROUND_CLIP_IN_MINI_PLAYER = booleanPreferencesKey("background_clip_in_mini_player")
+        val BACKGROUND_CLIP_SEGMENT_SECONDS = intPreferencesKey("background_clip_segment_seconds")
         val USE_ANIMATED_LYRICS = booleanPreferencesKey("use_animated_lyrics")
         val ANIMATED_LYRICS_BLUR_ENABLED = booleanPreferencesKey("animated_lyrics_blur_enabled")
         val ANIMATED_LYRICS_BLUR_STRENGTH = androidx.datastore.preferences.core.floatPreferencesKey("animated_lyrics_blur_strength")
@@ -803,6 +807,45 @@ constructor(
             dataStore.data.map { preferences ->
                 (preferences[PreferencesKeys.BACKGROUND_CLIP_START_DELAY_MS] ?: 1000L).coerceIn(0L, 5000L)
             }
+
+    /** Pause the clip in battery saver or below 15% battery when not charging. On by default. */
+    val backgroundClipPauseOnPowerSaveFlow: Flow<Boolean> =
+            dataStore.data.map { preferences ->
+                preferences[PreferencesKeys.BACKGROUND_CLIP_PAUSE_ON_POWER_SAVE] ?: true
+            }
+
+    /** Play the pre-rendered short segment instead of the original file once it is ready. */
+    val backgroundClipUseRenderedSegmentsFlow: Flow<Boolean> =
+            dataStore.data.map { preferences ->
+                preferences[PreferencesKeys.BACKGROUND_CLIP_USE_RENDERED_SEGMENTS] ?: true
+            }
+
+    val backgroundClipInMiniPlayerFlow: Flow<Boolean> =
+            dataStore.data.map { preferences ->
+                preferences[PreferencesKeys.BACKGROUND_CLIP_IN_MINI_PLAYER] ?: true
+            }
+
+    /** Length of the rendered loop segment. 5..30 s, 12 by default. */
+    val backgroundClipSegmentSecondsFlow: Flow<Int> =
+            dataStore.data.map { preferences ->
+                (preferences[PreferencesKeys.BACKGROUND_CLIP_SEGMENT_SECONDS] ?: 12).coerceIn(5, 30)
+            }
+
+    suspend fun setBackgroundClipPauseOnPowerSave(enabled: Boolean) {
+        dataStore.edit { it[PreferencesKeys.BACKGROUND_CLIP_PAUSE_ON_POWER_SAVE] = enabled }
+    }
+
+    suspend fun setBackgroundClipUseRenderedSegments(enabled: Boolean) {
+        dataStore.edit { it[PreferencesKeys.BACKGROUND_CLIP_USE_RENDERED_SEGMENTS] = enabled }
+    }
+
+    suspend fun setBackgroundClipInMiniPlayer(enabled: Boolean) {
+        dataStore.edit { it[PreferencesKeys.BACKGROUND_CLIP_IN_MINI_PLAYER] = enabled }
+    }
+
+    suspend fun setBackgroundClipSegmentSeconds(seconds: Int) {
+        dataStore.edit { it[PreferencesKeys.BACKGROUND_CLIP_SEGMENT_SECONDS] = seconds.coerceIn(5, 30) }
+    }
 
     suspend fun setBackgroundClipsEnabled(enabled: Boolean) {
         dataStore.edit { preferences ->

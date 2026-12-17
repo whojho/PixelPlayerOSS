@@ -26,9 +26,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         ListenBrainzPendingListenEntity::class,
         AudioBookmarkEntity::class,
         OfflineTrackEntity::class,
-        SongVideoEntity::class
+        SongVideoEntity::class,
+        SongVideoCacheEntity::class
     ],
-    version = 8,
+    version = 9,
     exportSchema = true
 )
 abstract class LarpPlayerDatabase : RoomDatabase() {
@@ -46,6 +47,7 @@ abstract class LarpPlayerDatabase : RoomDatabase() {
     abstract fun audioBookmarkDao(): AudioBookmarkDao
     abstract fun offlineTrackDao(): OfflineTrackDao
     abstract fun songVideoDao(): SongVideoDao
+    abstract fun songVideoCacheDao(): SongVideoCacheDao
 
     companion object {
         fun installFavoriteSyncTriggers(db: SupportSQLiteDatabase) {

@@ -6,7 +6,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.whojho.larpplayer.data.database.ClipRenderStatus
 import io.github.whojho.larpplayer.data.model.Song
+import io.github.whojho.larpplayer.data.video.ClipSegmentManager
+import kotlinx.coroutines.flow.combine
 import io.github.whojho.larpplayer.data.repository.SongVideoRepository
 import io.github.whojho.larpplayer.data.video.ClipFiles
 import kotlinx.coroutines.Dispatchers
@@ -29,12 +32,15 @@ data class SongClipEditorState(
     val uriString: String? = null,
     val fileName: String? = null,
     /** False when the file was moved, deleted or its access was revoked. */
-    val isAvailable: Boolean = true
+    val isAvailable: Boolean = true,
+    /** Render state of the short loop; null when no segment row exists yet. */
+    val renderStatus: ClipRenderStatus? = null
 )
 
 @HiltViewModel
 class SongClipEditorViewModel @Inject constructor(
     private val repository: SongVideoRepository,
+    private val segments: ClipSegmentManager,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
@@ -44,7 +50,7 @@ class SongClipEditorViewModel @Inject constructor(
     val state: StateFlow<SongClipEditorState> = songId
         .filterNotNull()
         .flatMapLatest { id ->
-            repository.observeForSong(id).map { entity ->
+            combine(repository.observeForSong(id), segments.observe(id)) { entity, cache ->
                 if (entity == null) {
                     SongClipEditorState()
                 } else {
@@ -53,7 +59,8 @@ class SongClipEditorViewModel @Inject constructor(
                         isBound = true,
                         uriString = entity.videoUri,
                         fileName = ClipFiles.displayName(context.contentResolver, uri),
-                        isAvailable = ClipFiles.isReadable(context.contentResolver, uri)
+                        isAvailable = ClipFiles.isReadable(context.contentResolver, uri),
+                        renderStatus = cache?.takeIf { it.sourceUri == entity.videoUri }?.renderStatus
                     )
                 }
             }

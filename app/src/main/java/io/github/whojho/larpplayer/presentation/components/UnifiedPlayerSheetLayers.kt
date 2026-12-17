@@ -14,8 +14,10 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,7 +35,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
 import io.github.whojho.larpplayer.data.model.Song
 import io.github.whojho.larpplayer.data.preferences.FullPlayerLoadingTweaks
+import io.github.whojho.larpplayer.presentation.components.player.BackgroundClipMini
 import io.github.whojho.larpplayer.presentation.components.player.FullPlayerContent
+import io.github.whojho.larpplayer.presentation.components.player.rememberClipAdaptedColorScheme
 import io.github.whojho.larpplayer.presentation.components.scoped.FullPlayerVisualState
 import io.github.whojho.larpplayer.presentation.components.scoped.miniPlayerLayerOffsetXPx
 import io.github.whojho.larpplayer.presentation.components.scoped.miniPlayerLayerWidthPx
@@ -77,8 +81,10 @@ internal fun BoxScope.UnifiedPlayerMiniAndFullLayers(
 ) {
     currentSong?.let { currentSongNonNull ->
         miniPlayerScheme?.let { readyScheme ->
+            var miniClipVisible by remember { mutableStateOf(false) }
+            val adaptedScheme = rememberClipAdaptedColorScheme(readyScheme, miniClipVisible)
             CompositionLocalProvider(
-                LocalMaterialTheme provides readyScheme
+                LocalMaterialTheme provides adaptedScheme
             ) {
                 val miniPlayerZIndex by remember {
                     derivedStateOf {
@@ -123,6 +129,14 @@ internal fun BoxScope.UnifiedPlayerMiniAndFullLayers(
                     val isMiniPlayerVisible by remember {
                         derivedStateOf { playerContentExpansionFraction.value < 0.01f }
                     }
+                    BackgroundClipMini(
+                        songId = currentSongNonNull.id,
+                        sheetState = currentSheetContentState,
+                        miniSettled = isMiniPlayerVisible,
+                        isMusicPlaying = infrequentPlayerState.isPlaying,
+                        onVisibleChange = { miniClipVisible = it },
+                        modifier = Modifier.fillMaxSize()
+                    )
                     MiniPlayerContentInternal(
                         song = currentSongNonNull,
                         isPlaying = infrequentPlayerState.isPlaying,

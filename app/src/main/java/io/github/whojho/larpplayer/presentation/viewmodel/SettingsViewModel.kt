@@ -851,6 +851,34 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { userPreferencesRepository.setBackgroundClipStartDelayMs(delayMs) }
     }
 
+    val backgroundClipPauseOnPowerSave: StateFlow<Boolean> = userPreferencesRepository.backgroundClipPauseOnPowerSaveFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
+
+    val backgroundClipUseRenderedSegments: StateFlow<Boolean> = userPreferencesRepository.backgroundClipUseRenderedSegmentsFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
+
+    val backgroundClipInMiniPlayer: StateFlow<Boolean> = userPreferencesRepository.backgroundClipInMiniPlayerFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
+
+    val backgroundClipSegmentSeconds: StateFlow<Int> = userPreferencesRepository.backgroundClipSegmentSecondsFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 12)
+
+    fun setBackgroundClipPauseOnPowerSave(enabled: Boolean) {
+        viewModelScope.launch { userPreferencesRepository.setBackgroundClipPauseOnPowerSave(enabled) }
+    }
+
+    fun setBackgroundClipUseRenderedSegments(enabled: Boolean) {
+        viewModelScope.launch { userPreferencesRepository.setBackgroundClipUseRenderedSegments(enabled) }
+    }
+
+    fun setBackgroundClipInMiniPlayer(enabled: Boolean) {
+        viewModelScope.launch { userPreferencesRepository.setBackgroundClipInMiniPlayer(enabled) }
+    }
+
+    fun setBackgroundClipSegmentSeconds(seconds: Int) {
+        viewModelScope.launch { userPreferencesRepository.setBackgroundClipSegmentSeconds(seconds) }
+    }
+
     val playbackSpeed: StateFlow<Float> = userPreferencesRepository.playbackSpeedFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 1.0f)
 

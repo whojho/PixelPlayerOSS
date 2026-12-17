@@ -3,7 +3,7 @@ package io.github.whojho.larpplayer.presentation.components.player
 import io.github.whojho.larpplayer.presentation.viewmodel.PlayerSheetState
 
 /** What the background clip's ExoPlayer should be doing right now. */
-internal enum class ClipPlaybackMode {
+enum class ClipPlaybackMode {
     /** No player instance: collapsed, feature off, no clip, or the sheet never settled open. */
     RELEASED,
 
@@ -24,7 +24,9 @@ internal data class BackgroundClipInputs(
     val isMusicPlaying: Boolean,
     val isAppForeground: Boolean,
     /** Lyrics sheet, song info or another full-height overlay is open over the player. */
-    val isOverlayOpen: Boolean
+    val isOverlayOpen: Boolean,
+    /** Battery saver, or under 15% and not charging (see isPowerConstrained). */
+    val isPowerConstrained: Boolean = false
 )
 
 /**
@@ -40,7 +42,8 @@ internal fun resolveClipPlaybackMode(input: BackgroundClipInputs): ClipPlaybackM
     val shouldRun = input.sheetSettled &&
         input.isMusicPlaying &&
         input.isAppForeground &&
-        !input.isOverlayOpen
+        !input.isOverlayOpen &&
+        !input.isPowerConstrained
     return if (shouldRun) ClipPlaybackMode.PLAYING else ClipPlaybackMode.PAUSED
 }
 
@@ -50,3 +53,31 @@ internal fun resolveClipPlaybackMode(input: BackgroundClipInputs): ClipPlaybackM
  */
 internal fun clipStartDelayMs(isFirstStartSinceOpen: Boolean, configuredDelayMs: Long): Long =
     if (isFirstStartSinceOpen) configuredDelayMs.coerceIn(0L, 5000L) else 0L
+
+internal data class MiniClipInputs(
+    val featureEnabled: Boolean,
+    val miniEnabled: Boolean,
+    val hasClip: Boolean,
+    val sheetState: PlayerSheetState,
+    /** Sheet is collapsed and its animation finished: the pill is fully visible. */
+    val miniSettled: Boolean,
+    val isMusicPlaying: Boolean,
+    val isAppForeground: Boolean,
+    val isScreenOn: Boolean,
+    val isPowerConstrained: Boolean
+)
+
+/**
+ * Same clip behind the mini player pill. While the sheet is expanded or moving the pill only
+ * keeps the player alive (PAUSED, a stub is drawn); the full player's layer takes the surface.
+ */
+internal fun resolveMiniClipPlaybackMode(input: MiniClipInputs): ClipPlaybackMode {
+    if (!input.featureEnabled || !input.miniEnabled || !input.hasClip) return ClipPlaybackMode.RELEASED
+    val shouldRun = input.sheetState == PlayerSheetState.COLLAPSED &&
+        input.miniSettled &&
+        input.isMusicPlaying &&
+        input.isAppForeground &&
+        input.isScreenOn &&
+        !input.isPowerConstrained
+    return if (shouldRun) ClipPlaybackMode.PLAYING else ClipPlaybackMode.PAUSED
+}

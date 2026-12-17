@@ -10,6 +10,7 @@ import io.github.whojho.larpplayer.data.model.Lyrics
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -328,9 +329,24 @@ fun FullPlayerContent(
 
     val totalDurationValue = totalDurationProvider()
 
-    val playerOnBaseColor = LocalMaterialTheme.current.onPrimaryContainer
-    val playerAccentColor = LocalMaterialTheme.current.primary
-    val playerOnAccentColor = LocalMaterialTheme.current.onPrimary
+    // Over a visible background clip the light themes switch to light text and accents. The
+    // colours animate; only the clip's visibility callback flips them, never a per-frame value.
+    var clipVisible by remember { mutableStateOf(false) }
+    val playerOnBaseColor by animateColorAsState(
+        targetValue = if (clipVisible) Color.White else LocalMaterialTheme.current.onPrimaryContainer,
+        animationSpec = tween(durationMillis = 420),
+        label = "FullPlayerOnBaseColor"
+    )
+    val playerAccentColor by animateColorAsState(
+        targetValue = if (clipVisible) Color.White else LocalMaterialTheme.current.primary,
+        animationSpec = tween(durationMillis = 420),
+        label = "FullPlayerAccentColor"
+    )
+    val playerOnAccentColor by animateColorAsState(
+        targetValue = if (clipVisible) Color.Black else LocalMaterialTheme.current.onPrimary,
+        animationSpec = tween(durationMillis = 420),
+        label = "FullPlayerOnAccentColor"
+    )
     val transportPlayPauseColors = expressivePlayPauseButtonColors(LocalMaterialTheme.current)
     val transportSkipColors = expressiveSkipButtonColors(LocalMaterialTheme.current)
     val transportSkipButtonColors = TransportButtonColors(
@@ -681,7 +697,8 @@ fun FullPlayerContent(
         currentSheetState = currentSheetState,
         allowRealtimeUpdates = allowRealtimeUpdates,
         isPlayingProvider = isPlayingProvider,
-        isOverlayOpen = showLyricsSheet || showSongInfoBottomSheet || showAudioOutputSheet
+        isOverlayOpen = showLyricsSheet || showSongInfoBottomSheet || showAudioOutputSheet,
+        onClipVisibleChange = { clipVisible = it }
     )
 
     Scaffold(

@@ -4,6 +4,7 @@ import io.github.whojho.larpplayer.data.backup.module.BackupSongMetadata
 import io.github.whojho.larpplayer.data.backup.module.BackupSongResolver
 import io.github.whojho.larpplayer.data.database.SongVideoDao
 import io.github.whojho.larpplayer.data.database.SongVideoEntity
+import io.github.whojho.larpplayer.data.video.ClipSegmentManager
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -11,7 +12,8 @@ import javax.inject.Singleton
 @Singleton
 class SongVideoRepositoryImpl @Inject constructor(
     private val dao: SongVideoDao,
-    private val songResolver: BackupSongResolver
+    private val songResolver: BackupSongResolver,
+    private val segments: ClipSegmentManager
 ) : SongVideoRepository {
 
     override suspend fun getForSong(songId: String): SongVideoEntity? = dao.getForSong(songId)
@@ -19,10 +21,17 @@ class SongVideoRepositoryImpl @Inject constructor(
     override fun observeForSong(songId: String): Flow<SongVideoEntity?> = dao.observeForSong(songId)
 
     override suspend fun bind(songId: String, title: String, artist: String, videoUri: String) {
+        val previous = dao.getForSong(songId)?.videoUri
         dao.upsert(SongVideoEntity(songId = songId, videoUri = videoUri, title = title, artist = artist))
+        // Replacing drops the old segment right away; the new one renders now.
+        if (previous != null && previous != videoUri) segments.invalidate(songId)
+        runCatching { segments.ensureRendered(songId, videoUri) }
     }
 
-    override suspend fun unbind(songId: String) = dao.delete(songId)
+    override suspend fun unbind(songId: String) {
+        dao.delete(songId)
+        segments.invalidate(songId)
+    }
 
     override suspend fun isUriUsedByOtherSong(videoUri: String, exceptSongId: String): Boolean =
         dao.countOtherUsersOfUri(videoUri, exceptSongId) > 0
@@ -52,6 +61,7 @@ class SongVideoRepositoryImpl @Inject constructor(
             } ?: continue
             if (newId == orphan.songId || newId in taken) continue
             dao.move(orphan.songId, orphan.copy(songId = newId))
+            runCatching { segments.move(orphan.songId, newId) }
             taken += newId
         }
     }

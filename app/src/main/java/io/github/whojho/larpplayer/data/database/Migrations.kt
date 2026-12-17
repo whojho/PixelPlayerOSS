@@ -227,3 +227,23 @@ val MIGRATION_7_8 = object : Migration(7, 8) {
         )
     }
 }
+
+/**
+ * Rendered background-clip segments: bookkeeping for the muted 720p cut of each clip kept under
+ * `cacheDir/clips`. Existing clips simply have no row yet and are rendered lazily on first use.
+ */
+val MIGRATION_8_9 = object : Migration(8, 9) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `song_video_cache` (" +
+                "`songId` TEXT NOT NULL, " +
+                "`sourceUri` TEXT NOT NULL, " +
+                "`status` TEXT NOT NULL, " +
+                "`segmentSeconds` INTEGER NOT NULL, " +
+                "`sizeBytes` INTEGER NOT NULL, " +
+                "`updatedAt` INTEGER NOT NULL, " +
+                "`lastUsedAt` INTEGER NOT NULL, " +
+                "PRIMARY KEY(`songId`))"
+        )
+    }
+}

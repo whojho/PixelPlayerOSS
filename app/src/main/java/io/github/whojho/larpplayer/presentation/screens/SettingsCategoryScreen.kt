@@ -954,6 +954,51 @@ fun SettingsCategoryScreen(
                                         valueText = { value -> clipDelayTemplate.format("%.1f".format(value)) },
                                         modifier = Modifier.settingHighlight("item_appearance_bg_clips_delay", highlightKey)
                                     )
+                                    val pauseOnPowerSave by settingsViewModel.backgroundClipPauseOnPowerSave.collectAsStateWithLifecycle()
+                                    val useRendered by settingsViewModel.backgroundClipUseRenderedSegments.collectAsStateWithLifecycle()
+                                    val inMini by settingsViewModel.backgroundClipInMiniPlayer.collectAsStateWithLifecycle()
+                                    val segmentSeconds by settingsViewModel.backgroundClipSegmentSeconds.collectAsStateWithLifecycle()
+                                    var segmentDraft by remember(segmentSeconds) { mutableStateOf(segmentSeconds.toFloat()) }
+                                    val segmentTemplate = stringResource(R.string.setcat_bg_clips_delay_value)
+                                    SwitchSettingItem(
+                                        title = stringResource(R.string.setcat_bg_clips_mini_title),
+                                        subtitle = stringResource(R.string.setcat_bg_clips_mini_subtitle),
+                                        checked = inMini,
+                                        onCheckedChange = { settingsViewModel.setBackgroundClipInMiniPlayer(it) },
+                                        leadingIcon = { Icon(Icons.Rounded.Timer, null, tint = MaterialTheme.colorScheme.secondary) },
+                                        modifier = Modifier.settingHighlight("item_appearance_bg_clips_mini", highlightKey)
+                                    )
+                                    SwitchSettingItem(
+                                        title = stringResource(R.string.setcat_bg_clips_rendered_title),
+                                        subtitle = stringResource(R.string.setcat_bg_clips_rendered_subtitle),
+                                        checked = useRendered,
+                                        onCheckedChange = { settingsViewModel.setBackgroundClipUseRenderedSegments(it) },
+                                        leadingIcon = { Icon(Icons.Rounded.Timer, null, tint = MaterialTheme.colorScheme.secondary) },
+                                        modifier = Modifier.settingHighlight("item_appearance_bg_clips_rendered", highlightKey)
+                                    )
+                                    if (useRendered) {
+                                        SliderSettingsItem(
+                                            label = stringResource(R.string.setcat_bg_clips_segment_label),
+                                            value = segmentDraft,
+                                            valueRange = 5f..30f,
+                                            steps = 24,
+                                            onValueChange = { segmentDraft = it },
+                                            onValueChangeFinished = {
+                                                val selected = segmentDraft.toInt()
+                                                if (selected != segmentSeconds) settingsViewModel.setBackgroundClipSegmentSeconds(selected)
+                                            },
+                                            valueText = { value -> segmentTemplate.format(value.toInt().toString()) },
+                                            modifier = Modifier.settingHighlight("item_appearance_bg_clips_segment", highlightKey)
+                                        )
+                                    }
+                                    SwitchSettingItem(
+                                        title = stringResource(R.string.setcat_bg_clips_power_title),
+                                        subtitle = stringResource(R.string.setcat_bg_clips_power_subtitle),
+                                        checked = pauseOnPowerSave,
+                                        onCheckedChange = { settingsViewModel.setBackgroundClipPauseOnPowerSave(it) },
+                                        leadingIcon = { Icon(Icons.Rounded.Timer, null, tint = MaterialTheme.colorScheme.secondary) },
+                                        modifier = Modifier.settingHighlight("item_appearance_bg_clips_power", highlightKey)
+                                    )
                                 }
                             }
 

@@ -1,10 +1,7 @@
 package io.github.whojho.larpplayer.presentation.components.player
 
-import android.content.Context
 import android.graphics.Matrix
-import android.net.Uri
 import android.view.TextureView
-import androidx.annotation.OptIn
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -16,7 +13,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -26,33 +22,23 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.media3.common.AudioAttributes
-import androidx.media3.common.MediaItem
-import androidx.media3.common.PlaybackException
-import androidx.media3.common.Player
-import androidx.media3.common.C
 import androidx.media3.common.VideoSize
-import androidx.media3.common.util.UnstableApi
-import androidx.media3.exoplayer.DefaultLoadControl
-import androidx.media3.exoplayer.ExoPlayer
+import io.github.whojho.larpplayer.data.video.isPowerConstrained
 import io.github.whojho.larpplayer.presentation.viewmodel.BackgroundClipViewModel
 import io.github.whojho.larpplayer.presentation.viewmodel.PlayerSheetState
 import kotlinx.coroutines.delay
-import timber.log.Timber
 
 /**
  * Entry point used by FullPlayerContent. Emits nothing until the sheet has finished expanding
- * ([allowRealtimeUpdates] is the existing "fully open, nothing occluding" flag), so the clip's
- * ViewModel and ExoPlayer never exist during the expand animation or in the prewarm layer, which
- * passes allowRealtimeUpdates = false. Collapsing starts by flipping [currentSheetState], which
- * removes the layer and releases the player.
+ * ([allowRealtimeUpdates]), so no ViewModel or player is created during the expand animation.
+ * [onClipVisibleChange] reports whether a frame of the clip is on screen; FullPlayerContent uses
+ * it to switch its text colours to light values.
  *
  * Must be placed BEFORE the Scaffold in a Box so it sits behind the player content.
  */
@@ -63,20 +49,26 @@ internal fun BackgroundClipHost(
     allowRealtimeUpdates: Boolean,
     isPlayingProvider: () -> Boolean,
     isOverlayOpen: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onClipVisibleChange: (Boolean) -> Unit = {}
 ) {
     val isExpanded = currentSheetState == PlayerSheetState.EXPANDED
     var settledSinceExpand by remember(isExpanded) { mutableStateOf(false) }
     LaunchedEffect(isExpanded, allowRealtimeUpdates) {
         if (isExpanded && allowRealtimeUpdates) settledSinceExpand = true
     }
-    if (isExpanded && settledSinceExpand) {
+    val layerActive = isExpanded && settledSinceExpand
+    val latestOnVisible = rememberUpdatedState(onClipVisibleChange)
+    // Collapsing removes the layer, but the host may stay composed (prewarm): clear the colours here.
+    LaunchedEffect(layerActive) { if (!layerActive) latestOnVisible.value(false) }
+    if (layerActive) {
         BackgroundClipLayer(
             songId = songId,
             sheetSettled = allowRealtimeUpdates,
             isPlayingProvider = isPlayingProvider,
             isOverlayOpen = isOverlayOpen,
-            modifier = modifier
+            modifier = modifier,
+            onClipVisibleChange = onClipVisibleChange
         )
     }
 }
@@ -87,131 +79,93 @@ private fun BackgroundClipLayer(
     sheetSettled: Boolean,
     isPlayingProvider: () -> Boolean,
     isOverlayOpen: Boolean,
-    modifier: Modifier
+    modifier: Modifier,
+    onClipVisibleChange: (Boolean) -> Unit
 ) {
-    val context = LocalContext.current
     val viewModel: BackgroundClipViewModel = hiltViewModel()
     LaunchedEffect(songId) { viewModel.setSong(songId) }
 
     val settings by viewModel.settings.collectAsStateWithLifecycle()
-    val source by viewModel.source.collectAsStateWithLifecycle()
-    // A result for the previous song must never drive the new one: stop it the moment the id changes.
-    val clipUri: Uri? = source?.takeIf { it.songId == songId }?.uri
+    val power by viewModel.power.collectAsStateWithLifecycle()
+    val hasClip by viewModel.hasClip.collectAsStateWithLifecycle()
+    val frame by viewModel.frame.collectAsStateWithLifecycle()
     val isForeground by rememberIsAppForeground()
     val isMusicPlaying by remember(isPlayingProvider) { derivedStateOf { isPlayingProvider() } }
 
+    val current = settings
     val mode = resolveClipPlaybackMode(
         BackgroundClipInputs(
-            featureEnabled = settings?.enabled == true,
-            hasClip = clipUri != null,
+            featureEnabled = current?.enabled == true,
+            hasClip = hasClip,
             sheetState = PlayerSheetState.EXPANDED,
             sheetSettled = sheetSettled,
             hasSettledSinceExpand = true,
             isMusicPlaying = isMusicPlaying,
             isAppForeground = isForeground,
-            isOverlayOpen = isOverlayOpen
+            isOverlayOpen = isOverlayOpen,
+            isPowerConstrained = isPowerConstrained(power, current?.pauseOnPowerSave ?: true)
         )
     )
 
-    // The configured delay counts from the sheet having settled, and only the first start waits.
+    // The configured delay counts from the sheet having settled; only the first start waits.
     var startAllowed by remember { mutableStateOf(false) }
     val wantsClip = mode != ClipPlaybackMode.RELEASED
-    val configuredDelayMs = settings?.startDelayMs ?: 0L
+    val configuredDelayMs = current?.startDelayMs ?: 0L
     LaunchedEffect(wantsClip) {
         if (wantsClip && !startAllowed) {
             delay(clipStartDelayMs(isFirstStartSinceOpen = true, configuredDelayMs = configuredDelayMs))
             startAllowed = true
         }
     }
+    val effectiveMode = if (startAllowed) mode else ClipPlaybackMode.RELEASED
 
-    val shouldHavePlayer = startAllowed && wantsClip
-    var player by remember { mutableStateOf<ExoPlayer?>(null) }
-    DisposableEffect(shouldHavePlayer) {
-        if (!shouldHavePlayer) return@DisposableEffect onDispose { }
-        val created = createClipPlayer(context)
-        player = created
-        onDispose {
-            player = null
-            created.release()
-        }
+    LaunchedEffect(songId, effectiveMode) {
+        viewModel.request(ClipTarget.FULL, songId, effectiveMode)
+    }
+    DisposableEffect(songId) {
+        onDispose { viewModel.request(ClipTarget.FULL, songId, ClipPlaybackMode.RELEASED) }
     }
 
-    var firstFrameRendered by remember { mutableStateOf(false) }
-    var failedUri by remember { mutableStateOf<Uri?>(null) }
-    var videoSize by remember { mutableStateOf(VideoSize.UNKNOWN) }
-
-    DisposableEffect(player) {
-        val p = player ?: return@DisposableEffect onDispose { }
-        val listener = object : Player.Listener {
-            override fun onRenderedFirstFrame() {
-                firstFrameRendered = true
-            }
-
-            override fun onVideoSizeChanged(size: VideoSize) {
-                videoSize = size
-            }
-
-            override fun onPlayerError(error: PlaybackException) {
-                Timber.w(error, "Clip: playback failed, falling back to the cover")
-                failedUri = p.currentMediaItem?.localConfiguration?.uri
-                firstFrameRendered = false
-            }
-        }
-        p.addListener(listener)
-        onDispose { p.removeListener(listener) }
-    }
-
-    LaunchedEffect(player, clipUri, failedUri) {
-        val p = player ?: return@LaunchedEffect
-        firstFrameRendered = false
-        if (clipUri == null || clipUri == failedUri) {
-            p.stop()
-            p.clearMediaItems()
-        } else {
-            p.setMediaItem(MediaItem.fromUri(clipUri))
-            p.prepare()
-        }
-    }
-
-    LaunchedEffect(player, mode) {
-        player?.playWhenReady = mode == ClipPlaybackMode.PLAYING
-    }
-
-    val videoVisible = player != null && firstFrameRendered && clipUri != null && clipUri != failedUri
+    val showVideo = frame.isShowing(ClipTarget.FULL, songId)
+    LaunchedEffect(showVideo) { onClipVisibleChange(showVideo) }
     val videoAlpha = remember { Animatable(0f) }
-    LaunchedEffect(videoVisible) {
-        videoAlpha.animateTo(if (videoVisible) 1f else 0f, tween(if (videoVisible) 600 else 200))
+    LaunchedEffect(showVideo) {
+        videoAlpha.animateTo(if (showVideo) 1f else 0f, tween(if (showVideo) 600 else 200))
     }
 
-    val activePlayer = player
-    if (activePlayer != null) {
+    if (effectiveMode != ClipPlaybackMode.RELEASED) {
         Box(
             modifier = modifier
                 .fillMaxSize()
+                // Read only inside the draw phase: the value changes every frame of the fade.
                 .graphicsLayer { alpha = videoAlpha.value }
         ) {
-            key(activePlayer) {
-                ClipTextureSurface(player = activePlayer, videoSize = videoSize)
-            }
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(
-                                Color.Black.copy(alpha = 0.45f),
-                                Color.Black.copy(alpha = 0.20f),
-                                Color.Black.copy(alpha = 0.65f)
-                            )
-                        )
-                    )
-            )
+            ClipSurface(target = ClipTarget.FULL, videoSize = frame.videoSize, viewModel = viewModel)
+            ClipScrim()
         }
     }
 }
 
 @Composable
-private fun ClipTextureSurface(player: ExoPlayer, videoSize: VideoSize) {
+internal fun ClipScrim() {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        Color.Black.copy(alpha = 0.45f),
+                        Color.Black.copy(alpha = 0.20f),
+                        Color.Black.copy(alpha = 0.65f)
+                    )
+                )
+            )
+    )
+}
+
+/** TextureView owned by the controller for [target]; the player is bound to it while it lives. */
+@Composable
+internal fun ClipSurface(target: ClipTarget, videoSize: VideoSize, viewModel: BackgroundClipViewModel) {
     val latestSize = rememberUpdatedState(videoSize)
     AndroidView(
         modifier = Modifier
@@ -223,16 +177,16 @@ private fun ClipTextureSurface(player: ExoPlayer, videoSize: VideoSize) {
                 view.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
                     applyCenterCrop(v as TextureView, latestSize.value)
                 }
-                player.setVideoTextureView(view)
+                viewModel.attachView(target, view)
             }
         },
         update = { view -> applyCenterCrop(view, videoSize) },
-        onRelease = { view -> player.clearVideoTextureView(view) }
+        onRelease = { view -> viewModel.detachView(target, view) }
     )
 }
 
 /** TextureView stretches the video to its bounds; undo that and crop to fill, keeping the aspect. */
-private fun applyCenterCrop(view: TextureView, size: VideoSize) {
+internal fun applyCenterCrop(view: TextureView, size: VideoSize) {
     val vw = view.width.toFloat()
     val vh = view.height.toFloat()
     if (vw <= 0f || vh <= 0f || size.width <= 0 || size.height <= 0) return
@@ -243,36 +197,8 @@ private fun applyCenterCrop(view: TextureView, size: VideoSize) {
     view.setTransform(Matrix().apply { setScale(scaleX, scaleY, vw / 2f, vh / 2f) })
 }
 
-/** A muted, focus-free, 720p-capped, short-buffer player that never touches the main player or session. */
-@OptIn(UnstableApi::class)
-private fun createClipPlayer(context: Context): ExoPlayer =
-    ExoPlayer.Builder(context.applicationContext)
-        .setLoadControl(
-            DefaultLoadControl.Builder()
-                .setBufferDurationsMs(
-                    /* minBufferMs = */ 2_000,
-                    /* maxBufferMs = */ 2_500,
-                    /* bufferForPlaybackMs = */ 500,
-                    /* bufferForPlaybackAfterRebufferMs = */ 1_000
-                )
-                .setPrioritizeTimeOverSizeThresholds(true)
-                .build()
-        )
-        .setAudioAttributes(AudioAttributes.DEFAULT, /* handleAudioFocus = */ false)
-        .setHandleAudioBecomingNoisy(false)
-        .build()
-        .apply {
-            volume = 0f
-            repeatMode = Player.REPEAT_MODE_ONE
-            playWhenReady = false
-            trackSelectionParameters = trackSelectionParameters.buildUpon()
-                .setMaxVideoSize(1280, 720)
-                .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, true)
-                .build()
-        }
-
 @Composable
-private fun rememberIsAppForeground(): State<Boolean> {
+internal fun rememberIsAppForeground(): State<Boolean> {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val state = remember(lifecycle) {
         mutableStateOf(lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))

@@ -322,4 +322,15 @@
     <string name="edit_song_clip_replace">Replace clip</string>
     <string name="edit_song_clip_remove">Remove clip</string>
     <string name="edit_song_clip_unavailable">File unavailable</string>
+    <string name="setcat_bg_clips_mini_title">Clip behind the mini player</string>
+    <string name="setcat_bg_clips_mini_subtitle">Show the same clip behind the collapsed player bar while music plays</string>
+    <string name="setcat_bg_clips_rendered_title">Use short rendered loops</string>
+    <string name="setcat_bg_clips_rendered_subtitle">Plays a muted 720p cut of the clip (rendered in the background) instead of the full file</string>
+    <string name="setcat_bg_clips_segment_label">Loop length</string>
+    <string name="setcat_bg_clips_power_title">Pause when battery saver is on or battery is low</string>
+    <string name="setcat_bg_clips_power_subtitle">Stops the clip in battery saver, or below 15% battery when not charging</string>
+    <string name="edit_song_clip_status_pending">Preparing a short loop…</string>
+    <string name="edit_song_clip_status_rendering">Rendering a short loop…</string>
+    <string name="edit_song_clip_status_ready">Short loop ready</string>
+    <string name="edit_song_clip_status_failed">Using the original file</string>
 </resources>
