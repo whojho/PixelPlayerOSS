@@ -53,6 +53,7 @@ import io.github.whojho.larpplayer.data.preferences.PreviousButtonBehavior
 import io.github.whojho.larpplayer.data.preferences.ThemePreferencesRepository
 import io.github.whojho.larpplayer.data.preferences.UserPreferencesRepository
 import io.github.whojho.larpplayer.data.repository.MusicRepository
+import io.github.whojho.larpplayer.data.repository.SongVideoRepository
 import io.github.whojho.larpplayer.data.service.player.AudioDecoderPolicy
 import io.github.whojho.larpplayer.data.service.player.DualPlayerEngine
 import io.github.whojho.larpplayer.data.service.player.FadingPlayer
@@ -60,6 +61,7 @@ import io.github.whojho.larpplayer.data.service.player.MappingPlayer
 import io.github.whojho.larpplayer.data.service.player.PreviousButtonPlayer
 import io.github.whojho.larpplayer.data.service.player.TransitionController
 import io.github.whojho.larpplayer.data.service.player.selectCanonicalCloudPlaybackUri
+import io.github.whojho.larpplayer.data.video.ClipSegmentManager
 import io.github.whojho.larpplayer.ui.glancewidget.ControlWidget4x2
 import io.github.whojho.larpplayer.ui.glancewidget.LarpPlayerGlanceWidget
 import io.github.whojho.larpplayer.ui.glancewidget.PlayerActions
@@ -187,6 +189,10 @@ class MusicService : MediaSessionService() {
     lateinit var controller: TransitionController
     @Inject
     lateinit var musicRepository: MusicRepository
+    @Inject
+    lateinit var songVideoRepository: SongVideoRepository
+    @Inject
+    lateinit var clipSegmentManager: ClipSegmentManager
     @Inject
     lateinit var userPreferencesRepository: UserPreferencesRepository
     @Inject
@@ -1199,6 +1205,7 @@ class MusicService : MediaSessionService() {
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             unsupportedFormatWarnedMediaId = null
+            scheduleClipSegmentRender(mediaItem)
             AdvancedPerformanceDiagnostics.recordEventIfEnabled(
                 type = AdvancedPerformanceDiagnostics.EventTypes.PLAYBACK,
                 name = "media_item_transition",
@@ -1390,6 +1397,24 @@ class MusicService : MediaSessionService() {
     private fun clearHeadsetReconnectResume() {
         shouldResumeAfterHeadsetReconnect = false
         lastNoisyPauseRealtimeMs = 0L
+    }
+
+    /**
+     * Queue the short loop render on a song switch, not only when a clip layer is on screen: the
+     * "pre-cut loop" setting is a playback setting, so collapsing the player or having the clip
+     * hidden must not stop the cut from happening for the song that just started.
+     */
+    private fun scheduleClipSegmentRender(mediaItem: MediaItem?) {
+        val songId = mediaItem?.mediaId ?: return
+        appScope.launch(Dispatchers.IO) {
+            runCatching {
+                if (!userPreferencesRepository.backgroundClipUseRenderedSegmentsFlow.first()) {
+                    return@runCatching
+                }
+                val binding = songVideoRepository.getForSong(songId) ?: return@runCatching
+                clipSegmentManager.ensureRendered(songId, binding.videoUri)
+            }.onFailure { Timber.w(it, "Clip: could not queue render for %s", songId) }
+        }
     }
 
     private fun schedulePlaybackSnapshotPersist(immediate: Boolean = false) {

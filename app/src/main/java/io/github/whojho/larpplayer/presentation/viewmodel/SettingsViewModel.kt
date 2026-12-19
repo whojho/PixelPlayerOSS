@@ -38,6 +38,8 @@ import io.github.whojho.larpplayer.data.preferences.FullPlayerLoadingTweaks
 import io.github.whojho.larpplayer.data.preferences.ThemePreferencesRepository
 import io.github.whojho.larpplayer.data.repository.LyricsRepository
 import io.github.whojho.larpplayer.data.repository.MusicRepository
+import io.github.whojho.larpplayer.data.repository.SongVideoRepository
+import io.github.whojho.larpplayer.data.video.ClipSegmentManager
 import io.github.whojho.larpplayer.data.model.LyricsSourcePreference
 import io.github.whojho.larpplayer.data.worker.SyncManager
 import io.github.whojho.larpplayer.data.worker.SyncProgress
@@ -52,6 +54,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import io.github.whojho.larpplayer.di.AppScope
+import timber.log.Timber
 import javax.inject.Inject
 
 import io.github.whojho.larpplayer.R
@@ -208,6 +211,8 @@ class SettingsViewModel @Inject constructor(
     private val syncManager: SyncManager,
     private val lyricsRepository: LyricsRepository,
     private val musicRepository: MusicRepository,
+    private val songVideoRepository: SongVideoRepository,
+    private val clipSegmentManager: ClipSegmentManager,
     private val backupManager: BackupManager,
     private val folderArtworkSettingsCoordinator: FolderArtworkSettingsCoordinator,
     @ApplicationContext private val context: Context,
@@ -876,7 +881,16 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun setBackgroundClipSegmentSeconds(seconds: Int) {
-        viewModelScope.launch { userPreferencesRepository.setBackgroundClipSegmentSeconds(seconds) }
+        viewModelScope.launch(Dispatchers.IO) {
+            userPreferencesRepository.setBackgroundClipSegmentSeconds(seconds)
+            // The cached loops were cut to the old length: re-cut every attached clip now instead
+            // of waiting until its song is played again.
+            runCatching {
+                songVideoRepository.getAllOnce().forEach { video ->
+                    clipSegmentManager.ensureRendered(video.songId, video.videoUri)
+                }
+            }.onFailure { Timber.w(it, "Clip: could not re-cut segments after length change") }
+        }
     }
 
     val playbackSpeed: StateFlow<Float> = userPreferencesRepository.playbackSpeedFlow

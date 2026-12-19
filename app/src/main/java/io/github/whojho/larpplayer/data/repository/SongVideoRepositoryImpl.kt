@@ -18,6 +18,8 @@ class SongVideoRepositoryImpl @Inject constructor(
 
     override suspend fun getForSong(songId: String): SongVideoEntity? = dao.getForSong(songId)
 
+    override suspend fun getAllOnce(): List<SongVideoEntity> = dao.getAllOnce()
+
     override fun observeForSong(songId: String): Flow<SongVideoEntity?> = dao.observeForSong(songId)
 
     override suspend fun bind(songId: String, title: String, artist: String, videoUri: String) {

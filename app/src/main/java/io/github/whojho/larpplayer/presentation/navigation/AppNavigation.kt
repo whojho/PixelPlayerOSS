@@ -53,6 +53,7 @@ import io.github.whojho.larpplayer.presentation.screens.GenreDetailScreen
 import io.github.whojho.larpplayer.presentation.screens.HomeScreen
 import io.github.whojho.larpplayer.presentation.screens.LibraryScreen
 import io.github.whojho.larpplayer.presentation.screens.MashupScreen
+import io.github.whojho.larpplayer.presentation.screens.MixEditorScreen
 import io.github.whojho.larpplayer.presentation.screens.NavBarCornerRadiusScreen
 import io.github.whojho.larpplayer.presentation.screens.PaletteStyleSettingsScreen
 import io.github.whojho.larpplayer.presentation.screens.PlaylistDetailScreen
@@ -554,6 +555,22 @@ fun AppNavigation(
             ) {
                 ScreenWrapper(navController = navController, playerViewModel = playerViewModel, animatedVisibilityScope = this) {
                     EditTransitionScreen(navController = navController)
+                }
+            }
+            composable(
+                route = Screen.MixEditor.route,
+                arguments = listOf(
+                    navArgument("playlistId") { type = NavType.StringType },
+                    navArgument("fromId") { type = NavType.StringType },
+                    navArgument("toId") { type = NavType.StringType },
+                ),
+                enterTransition = { enterTransition() },
+                exitTransition = { exitTransition() },
+                popEnterTransition = { popEnterTransition() },
+                popExitTransition = { popExitTransition() },
+            ) {
+                ScreenWrapper(navController = navController, playerViewModel = playerViewModel, animatedVisibilityScope = this) {
+                    MixEditorScreen(navController = navController, playerViewModel = playerViewModel)
                 }
             }
             composable(
